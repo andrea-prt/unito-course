@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz live · SQL e IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a game controller in the pocket — big, fast, cheerful.
+IDEA: the four coloured answer buttons of the classroom screen, in your hand.
+PICTURE: the 2×2 answer pad fills the screen while a question is open.
+COLOUR and TYPE: cocoa ground, strawberry/sky/butter/pistachio answers; Archivo + Source Sans 3.
+LAYOUT: one column, safe-area padding, nothing smaller than 16px.
+*/
+:root{--cocoa:#3a2317;--ink:#fbeee3;--muted:#d9bfae;--straw:#d4334a;--sky:#2f6f9f;--butter:#c98a10;--pist:#5a8a33}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:var(--cocoa);color:var(--ink);font:17px/1.45 'Source Sans 3',system-ui,sans-serif}
+body{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));min-height:100dvh;display:flex;flex-direction:column}
+h1,h2{font-family:Archivo,system-ui,sans-serif;margin:0;line-height:1.1}
+.top{display:flex;justify-content:space-between;align-items:center;font:700 15px Archivo,sans-serif;color:var(--muted);margin-bottom:14px}
+.top b{color:var(--ink)}
+.scr{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;animation:in .35s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+label{font-weight:700;font-size:16px}
+input{width:100%;font:20px 'Source Sans 3',sans-serif;padding:14px 16px;border-radius:12px;border:2px solid #ffffff33;background:#ffffff14;color:var(--ink);outline:none}
+input:focus{border-color:#f1bf47}
+.go{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--straw);color:#fff;font:800 21px Archivo,sans-serif;cursor:pointer}
+.go:disabled{opacity:.5}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:52vh}
+.pad button{border:0;border-radius:16px;color:#fff;font:700 18px/1.2 'Source Sans 3',sans-serif;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;text-align:center;transition:transform .1s}
+.pad button:active{transform:scale(.96)}
+.q{font:800 21px/1.2 Archivo,sans-serif}
+.bar{height:8px;border-radius:4px;background:#ffffff22;overflow:hidden}.bar i{display:block;height:100%;background:#f1bf47;width:100%}
+.big{font:800 64px/1 Archivo,sans-serif}
+.card{background:#ffffff14;border-radius:16px;padding:16px}
+.res{border-radius:20px;padding:26px 20px;text-align:center}
+.pill{display:inline-block;background:#f1bf47;color:#22160f;border-radius:99px;padding:4px 12px;font-weight:700}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.net{font-size:14px;color:#f1bf47;text-align:center;min-height:20px}
+</style>
+</head>
+<body>
+<div class="top"><span>Quiz live · SQL e IA</span><span id="who"></span></div>
+<main id="app" class="scr"></main>
+<div class="net" id="net"></div>
+<script>
+{
+const COL=['#d4334a','#2f6f9f','#c98a10','#5a8a33'];
+const SH=['<path d="M12 3 22 20H2z"/>','<path d="M12 2 22 12 12 22 2 12z"/>','<circle cx="12" cy="12" r="10"/>','<rect x="3" y="3" width="18" height="18" rx="2"/>'];
+const shape=i=>`<svg width="34" height="34" viewBox="0 0 24 24" fill="#fff">${SH[i]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const app=document.getElementById('app'),net=document.getElementById('net'),who=document.getElementById('who');
+const qs=new URLSearchParams(location.search),local=qs.get('local')==='1';
+let code=(qs.get('c')||'').replace(/\D/g,'').slice(0,5),name='',pid='',score=0,conn=null,peer=null,cur=null,timer=null,tries=0;
+let joined='';try{pid=sessionStorage.getItem('lxq-pid')||'';joined=sessionStorage.getItem('lxq-joined')||'';name=localStorage.getItem('lxq-name')||''}catch{}
+if(!pid){pid='p'+Math.random().toString(36).slice(2,12);try{sessionStorage.setItem('lxq-pid',pid)}catch{}}
+const show=h=>{app.style.animation='none';app.offsetHeight;app.style.animation='';app.innerHTML=h};
+const setWho=()=>{who.innerHTML=name?`<b>${esc(name)}</b> · ${score} pt`:''};
+
+function joinScreen(err){show(`<h1 style="font-size:32px">Entra nel quiz</h1>
+ <div><label for="c">Codice partita</label><input id="c" inputmode="numeric" maxlength="5" value="${esc(code)}" placeholder="5 cifre"></div>
+ <div><label for="n">Il tuo nome</label><input id="n" maxlength="16" value="${esc(name)}" placeholder="Come ti vedranno in classifica" autocomplete="nickname"></div>
+ <button class="go" id="j">Entra ▶</button>${err?`<p class="center" style="color:#ffb3bd">${esc(err)}</p>`:''}`);
+ const go=()=>{code=document.getElementById('c').value.replace(/\D/g,'');name=document.getElementById('n').value.replace(/[<>&"]/g,'').trim().slice(0,16);
+  if(code.length!==5)return joinScreen('Il codice ha 5 cifre: lo trovi sullo schermo.');if(!name)return joinScreen('Scegli un nome.');
+  try{localStorage.setItem('lxq-name',name);sessionStorage.setItem('lxq-joined',code)}catch{};connect()};
+ document.getElementById('j').onclick=go;document.getElementById('n').onkeydown=e=>{if(e.key==='Enter')go()}}
+
+/* trasporto */
+let sendFn=()=>{};
+function connect(){show(`<div class="center"><div class="big">…</div><p>Mi collego alla partita ${esc(code)}</p></div>`);
+ if(local){const bc=new BroadcastChannel('lxq-'+code);bc.onmessage=e=>{const d=e.data;if(d&&d.to===pid)onMsg(d.msg)};sendFn=m=>bc.postMessage({to:'host',from:pid,msg:m});sendFn({t:'join',pid,name});return}
+ const open=()=>{try{conn&&conn.close()}catch{};conn=peer.connect('luxia-quiz-'+code,{reliable:true});
+  conn.on('open',()=>{tries=0;net.textContent='';conn.send({t:'join',pid,name})});conn.on('data',onMsg);
+  conn.on('close',()=>{net.textContent='Connessione persa, riprovo…';setTimeout(retry,1500)})};
+ const retry=()=>{if(++tries>8){net.textContent='';return joinScreen('Non riesco a collegarmi. Controlla il codice e di essere sul Wi-Fi dell\'aula.')}if(peer&&!peer.destroyed&&!peer.disconnected)open();else start()};
+ const start=()=>{try{peer&&peer.destroy()}catch{};peer=new Peer();peer.on('open',open);
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){net.textContent='';return joinScreen('Partita non trovata: controlla il codice.')}net.textContent='Problema di rete, riprovo…';setTimeout(retry,2000)})};
+ sendFn=m=>{if(conn&&conn.open)conn.send(m)};
+ if(window.Peer)return start();
+ const srcs=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.3/dist/peerjs.min.js'];let i=0;
+ const load=()=>{if(i>=srcs.length)return joinScreen('Serve una connessione internet.');const s=document.createElement('script');s.src=srcs[i++];s.onload=()=>window.Peer?start():load();s.onerror=load;document.head.appendChild(s)};load()}
+
+/* messaggi */
+function onMsg(m){if(!m||typeof m!=='object')return;
+ if(m.t==='welcome'){name=m.name;score=m.score||0;setWho()}
+ if(m.t==='wait'||(m.t==='welcome'&&!cur)){score=m.score??score;setWho();show(`<div class="center"><div class="big" style="font-size:56px">Ci sei!</div><p style="font-size:20px">Ciao <b>${esc(name)}</b>, guarda lo schermo: si parte tra poco.</p><p class="muted">Rispondi in fretta: la velocità vale punti. Le risposte giuste di fila danno un bonus.</p></div>`)}
+ if(m.t==='q'){cur=m;clearInterval(timer);const end=Date.now()+m.dur;
+  show(`<div style="display:flex;justify-content:space-between" class="muted"><span>Domanda ${m.i+1} di ${m.n}</span><span id="sec"></span></div><div class="bar"><i id="tb"></i></div><div class="q">${esc(m.text)}</div>
+  <div class="pad">${m.opts.map((o,i)=>`<button data-a="${i}" style="background:${COL[i]}">${shape(i)}<span>${esc(o)}</span></button>`).join('')}</div>`);
+  const tb=document.getElementById('tb'),sec=document.getElementById('sec');const t0=m.dur;
+  timer=setInterval(()=>{const l=Math.max(0,end-Date.now());tb.style.width=(t0?l/t0*100:0)+'%';sec.textContent=Math.ceil(l/1000)+' s';if(!l)clearInterval(timer)},100);
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=+b.dataset.a;clearInterval(timer);sendFn({t:'ans',i:m.i,a});
+   show(`<div class="center"><div style="display:inline-flex;background:${COL[a]};border-radius:18px;padding:18px">${shape(a)}</div><h2 style="margin-top:14px;font-size:28px">Risposta inviata</h2><p class="muted">${esc(m.opts[a])}</p><p>Aspetta gli altri…</p></div>`)})}
+ if(m.t==='res'){clearInterval(timer);score=m.score;setWho();const ok=m.ok;
+  show(`<div class="res" style="background:${ok?'#5a8a33':'#9b1c2f'}"><div class="big">${ok?'Giusto!':m.none?'Tempo scaduto':'Sbagliato'}</div><div style="font:800 34px Archivo,sans-serif;margin-top:10px">+${m.pts}</div>${m.bonus?`<div class="pill" style="margin-top:8px">serie ×${m.streak}: bonus +${m.bonus}</div>`:''}</div>
+  ${ok?'':`<div class="card"><b>Risposta giusta:</b> ${esc(m.right)}</div>`}<div class="card center"><span class="muted">Sei</span> <span style="font:800 36px Archivo,sans-serif">${m.rank}°</span> <span class="muted">su ${m.n} · ${m.score} punti</span></div><p class="muted center" style="font-size:15px">${esc(m.expl)}</p>`)}
+ if(m.t==='end'){score=m.score;setWho();const medal=['#f1bf47','#c0c6cc','#c98a5a'][m.rank-1];
+  show(`<div class="center"><p class="muted" style="font-size:20px">Classifica finale</p><div class="big" style="font-size:110px;color:${medal||'var(--ink)'}">${m.rank}°</div><p style="font-size:20px">su ${m.n} giocatori</p>
+  <div class="card" style="font-size:19px"><b>${m.score}</b> punti · <b>${m.right}/${m.tot}</b> risposte giuste${m.best>1?` · serie migliore <b>${m.best}</b>`:''}</div><p style="margin-top:18px">${m.rank===1?'Campione della pasticceria SQL!':m.rank<=3?'Sul podio, complimenti!':'Grazie per aver giocato!'}</p></div>`)}
+ if(m.t==='got'){}}
+
+code&&name&&joined===code?connect():joinScreen();
+}
+</script>
+</body>
+</html>
