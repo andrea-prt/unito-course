@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<title>SQL e IA · Pasticceria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=JetBrains+Mono:wght@400;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a lively lab lesson — warm, concrete, a little playful, never childish.
+IDEA: the pastry lab's lot label and recipe card: every slide is a labelled tray from the same kitchen.
+PICTURE: a layered cake whose layers are the database tables; each tool is drawn large and working.
+COLOUR and TYPE: white ground, cocoa as the dominant dark, strawberry accent, pistachio support; Archivo + Source Sans 3 + JetBrains Mono.
+LAYOUT: fixed 16:9 stage scaled to the screen, title top-left, one working picture per slide.
+*/
+:root{--cocoa:#3a2317;--cocoa2:#5a3a28;--ink:#22160f;--muted:#6f6058;--line:#e7ddd6;--paper:#fff;--tint:#f5f0ec;
+--straw:#d4334a;--straw-t:#fbe8eb;--pist:#5a8a33;--pist-t:#ebf3e2;--butter:#f1bf47;--butter-t:#fdf3d8;--sky:#2f6f9f;--sky-t:#e5f0f8;
+--code-bg:#2b1b12;--code-ink:#f5e8dc;--hf:'Archivo',system-ui,sans-serif;--bf:'Source Sans 3',system-ui,sans-serif;--mf:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#160d08;overflow:hidden}
+body{font:20px/1.45 var(--bf);color:var(--ink)}
+button{font:inherit;cursor:pointer;color:inherit}
+input,textarea{color:var(--ink)}
+:root,:root[data-theme]{color-scheme:light}
+.deck{position:fixed;inset:0}
+.stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;background:var(--paper);overflow:hidden;border-radius:6px;box-shadow:0 30px 80px #0008}
+.slide{position:absolute;inset:0;padding:44px 64px 62px;display:none;flex-direction:column}
+.slide.active{display:flex;animation:in .45s cubic-bezier(.2,.7,.2,1)}
+.slide.back.active{animation-name:inback}
+@keyframes in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inback{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+h1,h2,h3{font-family:var(--hf);margin:0;line-height:1.08;text-wrap:balance}
+h1{font-size:64px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:38px;font-weight:800;letter-spacing:-.015em;margin-bottom:18px}
+h3{font-size:22px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px}
+.sub{color:var(--muted);font-size:21px;margin:-8px 0 18px;max-width:1000px}
+.small{font-size:16px}.muted{color:var(--muted)}
+code,.mono{font-family:var(--mf);font-size:.86em}
+code{background:var(--tint);padding:1px 6px;border-radius:5px}
+b,strong{font-weight:700}
+.row{display:flex;gap:28px;flex:1;min-height:0}
+.col{flex:1;display:flex;flex-direction:column;min-height:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--tint);border-radius:14px;padding:18px 20px}
+.card.p{background:var(--pist-t)}.card.s{background:var(--straw-t)}.card.b{background:var(--butter-t)}.card.k{background:var(--sky-t)}
+.pill{display:inline-block;font-size:15px;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--straw);color:#fff;vertical-align:middle}
+.pill.g{background:var(--pist)}.pill.y{background:var(--butter);color:var(--ink)}.pill.c{background:var(--cocoa)}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{padding:6px 0 6px 28px;position:relative}
+ul.clean li::before{content:"";position:absolute;left:4px;top:15px;width:11px;height:11px;border-radius:3px;background:var(--straw);transform:rotate(45deg)}
+ul.clean.g li::before{background:var(--pist)}
+.f{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+.f.on{opacity:1;transform:none}
+/* footer lot label */
+.lot{position:absolute;left:64px;bottom:20px;font:600 13px var(--mf);color:var(--muted);display:flex;gap:10px;align-items:center}
+.lot i{font-style:normal;border:1.5px solid currentColor;border-radius:4px;padding:1px 7px}
+.pg-num{position:absolute;right:64px;bottom:20px;font:600 13px var(--mf);color:var(--muted)}
+/* dark slides */
+.dark{background:var(--cocoa);color:#fbeee3}
+.dark .sub,.dark .muted,.dark .lot,.dark .pg-num{color:#d9bfae}
+.divider{justify-content:center;padding-left:110px}
+.divider.s{background:var(--straw);color:#fff}.divider.g{background:#41692a;color:#fff}.divider.c{background:var(--cocoa);color:#fbeee3}
+.divider .num{font:800 150px/0.9 var(--hf);opacity:.22;position:absolute;right:90px;bottom:70px}
+.divider .kick{font:700 22px var(--hf);opacity:.85;margin-bottom:14px}
+.divider h1{font-size:76px;max-width:900px}
+.haiku{margin-top:30px;font-size:26px;font-style:italic;line-height:1.35;opacity:.92;border-left:3px solid currentColor;padding-left:18px}
+.divider .lot,.divider .pg-num{color:inherit;opacity:.75}
+.divider .dur{margin-top:26px;font:600 18px var(--mf);opacity:.85}
+/* code */
+pre.code{margin:0;background:var(--code-bg);color:var(--code-ink);font:16px/1.55 var(--mf);padding:16px 18px;border-radius:12px;white-space:pre;overflow:auto}
+.kw{color:#f6c453;font-weight:700}.s1{color:#a8d58c}.n{color:#ff97a6}.cm{color:#a38f80;font-style:italic}.fn{color:#8cc8f0}
+/* tables */
+table.t{border-collapse:collapse;font-size:16px;width:100%}
+table.t th{font:700 13px var(--mf);text-align:left;color:var(--muted);padding:6px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+table.t td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.t td.null{color:#b1a39a;font-style:italic}
+/* playground */
+.pg{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1}
+.ed{position:relative;height:170px;border-radius:12px;background:var(--code-bg);flex:none}
+.ed pre,.ed textarea{position:absolute;inset:0;margin:0;padding:14px 16px;font:16px/1.55 var(--mf);white-space:pre;overflow:auto;border:0;border-radius:12px;tab-size:2}
+.ed pre{color:var(--code-ink);pointer-events:none}
+.ed textarea{background:transparent;color:transparent;caret-color:#fff;resize:none;outline:none}
+.ed textarea:focus{box-shadow:0 0 0 3px var(--butter)}
+.ed textarea::selection{background:#f1bf4766}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:10px;padding:8px 16px;font-weight:700;font-size:16px;background:var(--tint);color:var(--ink);min-height:40px}
+.btn:hover{filter:brightness(.95)}.btn:focus-visible{outline:3px solid var(--butter)}
+.btn.go{background:var(--straw);color:#fff}.btn.ok{background:var(--pist);color:#fff}.btn.dk{background:var(--cocoa);color:#fff}
+.btn.sel{background:var(--cocoa);color:#fff}
+.hint-k{font:13px var(--mf);color:var(--muted);margin-left:auto}
+.out{flex:1;min-height:60px;overflow:auto;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+.out .msg{font-size:16px;padding:6px 4px;color:var(--muted)}
+.out .err{color:var(--straw);font-weight:600}
+.verdict{border-radius:10px;padding:8px 14px;font-weight:700;font-size:17px;display:none}
+.verdict.yes{display:block;background:var(--pist-t);color:#2f5a14}.verdict.no{display:block;background:var(--straw-t);color:#9b1c2f}
+.schema-chips{display:flex;flex-wrap:wrap;gap:6px;font:13px var(--mf)}
+.schema-chips span{background:var(--tint);border-radius:6px;padding:2px 7px;cursor:pointer}
+.schema-chips span b{color:var(--cocoa2)}
+.schema-chips span:hover{background:var(--butter-t)}
+.task{font-size:19px}
+.task .q{font:700 24px/1.2 var(--hf);margin:6px 0 12px}
+.hints{font-size:17px}
+.hints .h{display:none;background:var(--butter-t);border-radius:10px;padding:8px 12px;margin-top:8px}
+.hints .h.on{display:block;animation:in .3s}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+/* chrome */
+.ui{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;opacity:0;transition:opacity .3s;z-index:20}
+.deck.mv .ui,.ui:focus-within,.ui:hover{opacity:1}
+.ui button{background:#000b;color:#fff;border:0;border-radius:10px;min-width:44px;height:40px;padding:0 12px;font-size:15px}
+.progress{position:fixed;left:0;top:0;height:4px;background:var(--straw);transition:width .4s;z-index:20}
+.timer{position:fixed;right:14px;top:12px;font:600 16px var(--mf);color:#f5e8dc;background:#0009;padding:5px 10px;border-radius:8px;display:none;z-index:20}
+.notes-panel{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:#110a06f2;color:#f1e3d7;font-size:17px;padding:14px 22px 60px;display:none;z-index:15}
+.notes-panel h4{margin:0 0 6px;font:700 14px var(--mf);color:var(--butter)}
+aside.notes{display:none}
+.overview{position:fixed;inset:0;background:#160d08f5;z-index:30;display:none;overflow:auto;padding:26px}
+.overview.on{display:block}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.ov-grid button{text-align:left;background:#2b1b12;color:#f5e8dc;border:2px solid transparent;border-radius:10px;padding:10px 12px;min-height:84px;font-size:15px;line-height:1.25}
+.ov-grid button b{display:block;font:600 12px var(--mf);color:#d9bfae;margin-bottom:4px}
+.ov-grid button.cur{border-color:var(--butter)}
+.ov-grid button.ex{background:#45261b}
+.ov-head{display:flex;justify-content:space-between;align-items:center;color:#f5e8dc;margin-bottom:14px;font:700 22px var(--hf)}
+/* misc widgets */
+.svgbox{position:relative;flex:1;min-height:0}
+.svgbox svg{width:100%;height:100%;display:block}
+.hl{transition:all .25s}
+.slider{display:grid;grid-template-columns:170px 1fr 64px;align-items:center;gap:12px;font-size:17px;margin:6px 0}
+.slider input{accent-color:var(--straw);width:100%;height:28px}
+.slider output{font:600 16px var(--mf);text-align:right}
+.big{font:800 64px/1 var(--hf)}
+.flip{perspective:900px;cursor:pointer;min-height:150px}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .fa,.flip .fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;justify-content:center}
+.flip .fa{background:var(--tint)}
+.flip .fb{background:var(--pist-t);transform:rotateY(180deg);font-size:17px}
+.flip .fa h3{font-size:21px}
+.flip .fa .muted{font-size:15px;margin-top:6px}
+.tok{display:inline-block;padding:3px 6px;margin:3px 2px;border-radius:6px;font:16px var(--mf);animation:in .3s both}
+.kbd{display:inline-block;font:600 15px var(--mf);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:1px 9px;background:#fff;min-width:30px;text-align:center}
+.status-ok{color:var(--pist);font-weight:700}.status-no{color:var(--straw);font-weight:700}
+.choice{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 16px;margin:8px 0;font-size:19px}
+.jt table.t{width:auto;min-width:150px}
+.choice:hover{border-color:var(--cocoa2)}
+.choice.right{background:var(--pist-t);border-color:var(--pist)}
+.choice.wrong{background:var(--straw-t);border-color:var(--straw)}
+.field{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin:5px 0;font-size:16px}
+.field .v{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:4px 10px;min-height:32px;cursor:help;transition:all .2s}
+.field .v:hover,.field .v.hot{border-color:var(--straw);background:var(--straw-t)}
+.field .v.miss{border-style:dashed;border-color:var(--straw)}
+@keyframes rise{from{transform:scaleY(0)}to{transform:none}}
+[style*="animation:rise"]{transform-origin:bottom}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.pg.cmp .ed pre,.pg.cmp .ed textarea{font-size:14px}
+.pg.cmp{display:grid;grid-template-columns:1.25fr .75fr;grid-template-rows:auto auto auto 1fr;column-gap:12px;row-gap:6px}.pg.cmp .ed{grid-row:1/5;height:auto}.pg.cmp>*:not(.ed){grid-column:2}.pg.cmp .out{min-height:0}
+
+</style>
+</head>
+<body>
+<div class="deck">
+<div class="progress"></div>
+<div class="timer"></div>
+<div class="stage">
+<!-- ============ APERTURA ============ -->
+<section class="slide dark" data-chap="Apertura" data-title="Copertina">
+  <div class="row" style="align-items:center">
+    <div class="col" style="justify-content:center;flex:1.1">
+      <h1 style="font-size:70px">SQL e Intelligenza Artificiale</h1>
+      <p style="font-size:26px;margin-top:18px;max-width:560px">Dal dato alla decisione, con il caso di studio della pasticceria artigianale</p>
+      <p class="muted" style="margin-top:34px;font-size:18px">Andrea Salvati · Luxia</p>
+    </div>
+    <div class="col" style="flex:1;height:560px" data-w="cake"></div>
+  </div>
+  <aside class="notes">Presentarsi. Il filo rosso: un unico caso di studio, la pasticceria, che useremo sia con SQL sia con l'IA. Premi O per la panoramica, N per queste note, T per il cronometro.</aside>
+</section>
+
+<section class="slide" data-chap="Apertura" data-title="Il programma delle 3 ore">
+  <h2>Il programma delle 3 ore</h2>
+  <p class="sub">Clicca un blocco per saltare al capitolo. I blocchi a strisce sono esercizi da fare insieme.</p>
+  <div data-w="agenda" style="flex:1"></div>
+  <aside class="notes">Tenere il ritmo: il blocco SQL è il più lungo perché è quello dove si scrive codice. La pausa va a metà, prima dell'IA.</aside>
+</section>
+
+<section class="slide" data-chap="Apertura" data-title="Come usare queste slide">
+  <h2>Come usare queste slide</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card" style="font-size:19px">
+        <p><span class="kbd">→</span> <span class="kbd">Spazio</span> avanti · <span class="kbd">←</span> indietro</p>
+        <p><span class="kbd">O</span> panoramica di tutte le slide</p>
+        <p><span class="kbd">N</span> note del docente · <span class="kbd">T</span> cronometro</p>
+        <p><span class="kbd">F</span> schermo intero</p>
+        <p style="margin:0"><span class="kbd">Ctrl</span>+<span class="kbd">Invio</span> esegue la query nell'editor</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card p">
+        <h3>Un vero database nel browser</h3>
+        <p style="font-size:18px">Gli esercizi girano su <b>SQLite</b> caricato nella pagina, con i dati del caso di studio. Potete sbagliare quanto volete: il pulsante <b>Ripristina dati</b> rimette tutto a posto.</p>
+        <p style="font-size:18px;margin:0">Stato del motore SQL: <span data-w="engine-status">controllo…</span></p>
+      </div>
+      <div class="card b" style="margin-top:16px;font-size:17px">
+        Nel file del corso le tabelle hanno il prefisso <code>food.</code> (schema PostgreSQL). Qui viene ignorato automaticamente: <code>food.customer</code> e <code>customer</code> sono la stessa cosa.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Prima della lezione controllare che lo stato del motore sia verde: serve una connessione internet per caricarlo. Senza rete gli esercizi mostrano comunque la soluzione e il risultato atteso.</aside>
+</section>
+
+<!-- ============ CAP 1 ============ -->
+<section class="slide divider c" data-chap="Cap. 1 · Il caso di studio" data-title="Capitolo 1 · Il caso di studio" data-anchor="cap1">
+  <div class="kick">Capitolo 1</div>
+  <h1>Il caso di studio: la pasticceria</h1>
+  <div class="haiku">Ogni briciola<br>ha il nome del suo lotto:<br>niente va perso.</div>
+  <div class="dur">≈ 15 minuti</div>
+  <div class="num">01</div>
+</section>
+
+<section class="slide" data-chap="Cap. 1 · Il caso di studio" data-title="Il testo dell'esercizio">
+  <h2>Il testo dell'esercizio</h2>
+  <div class="row">
+    <div class="col" style="flex:1.25">
+      <div class="card" style="font-size:22px;line-height:1.55" data-w="entities">
+        Rappresentare con il modello Entità-Relazione, e poi tradurre in uno schema logico relazionale, la seguente realtà:<br><br>
+        Una <span data-e="p">pasticceria artigianale</span> produce diversi tipi di <span data-e="d">dolci</span> per anniversari, realizzati secondo le <span data-e="r">ricette</span> conservate nel suo archivio ed eventualmente personalizzati per ogni <span data-e="c">cliente</span> (per esempio con una <span data-e="a">scritta decorativa</span>). Serve un database che memorizzi, oltre alle ricette, i <span data-e="d">prodotti realizzati</span> <span data-e="x">ogni giorno</span>, tenendo traccia dei <span data-e="l">numeri di lotto</span> delle <span data-e="i">materie prime</span> utilizzate.
+      </div>
+    </div>
+    <div class="col" style="flex:.75">
+      <p class="small muted" style="margin-bottom:8px">Premi → per trovare le entità nel testo</p>
+      <ul class="clean" style="font-size:19px">
+        <li class="f" data-show="c"><b>Cliente</b> chi ordina</li>
+        <li class="f" data-show="d"><b>Dessert prodotto</b> il singolo dolce, con un codice</li>
+        <li class="f" data-show="r"><b>Ricetta</b> il tipo di dolce</li>
+        <li class="f" data-show="i"><b>Ingrediente</b> la materia prima</li>
+        <li class="f" data-show="l"><b>Lotto di ingrediente</b> la confezione precisa usata</li>
+        <li class="f" data-show="a"><b>Attributi</b> come la scritta personalizzata</li>
+        <li class="f" data-show="x" style="color:var(--straw)"><b>«Ogni giorno»</b> serve una data. Ce l'abbiamo? Lo vedremo.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">Far leggere il testo agli studenti e chiedere loro quali sono i "sostantivi importanti" prima di rivelarli. L'ultimo punto (la data) è un piccolo tranello che riprendiamo nella revisione critica.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 1 · Il caso di studio" data-title="Perché tracciare i lotti">
+  <h2>Perché tracciare i lotti? La rintracciabilità</h2>
+  <p class="sub">Nel settore alimentare ogni operatore deve sapere da chi ha ricevuto una materia prima e a chi ha consegnato il prodotto: «un passo indietro, un passo avanti» (Reg. CE 178/2002, art. 18).</p>
+  <div data-w="trace" style="flex:1;display:flex;flex-direction:column"></div>
+  <aside class="notes">Collegamento con il loro percorso di studi: rintracciabilità e sicurezza alimentare. Premere "Simula un richiamo": il lotto di fragole risulta non conforme e bisogna risalire ai clienti. È esattamente la query che scriveremo nella sfida 8.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 1 · Il caso di studio" data-title="Il modello Entità-Relazione">
+  <h2>Il modello Entità-Relazione</h2>
+  <p class="sub">Passa il mouse su un'entità per vedere con chi è collegata. (min,max) = quante volte un'istanza partecipa alla relazione.</p>
+  <div class="svgbox" data-w="er"></div>
+  <aside class="notes">Leggere le cardinalità ad alta voce: "ogni dessert è ordinato da esattamente un cliente, un cliente ordina da 1 a N dessert". La relazione Dose ha un attributo (quantità), Utilizzo collega il dessert ai lotti reali.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 1 · Il caso di studio" data-title="Lo schema logico">
+  <h2>Dallo schema E-R alle tabelle</h2>
+  <p class="sub">Clicca una tabella per vederne i dati. <u>Sottolineato</u> = chiave primaria · <span style="color:var(--sky);font-weight:700">blu →</span> = chiave esterna.</p>
+  <div data-w="schema" style="flex:1;display:flex;flex-direction:column;gap:14px;min-height:0"></div>
+  <aside class="notes">Nella versione precedente della slide la tabella Customer non aveva un identificativo: usare nome+cognome come chiave è fragile (omonimi!). Nel file SQL c'è customerid SERIAL, ed è la scelta giusta.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 1 · Il caso di studio" data-title="Revisione critica del modello">
+  <h2>Revisione critica: cosa migliorerei</h2>
+  <p class="sub">Clicca le carte. Un buon modello nasce da domande scomode.</p>
+  <div class="grid3" style="flex:1;grid-auto-rows:1fr">
+    <div class="flip"><div class="in"><div class="fa"><h3>Manca la data</h3><div class="muted">Il testo dice «ogni giorno»…</div></div><div class="fb">Né l'ordine né il dessert hanno una data. Aggiungere <code>orderdate</code> e <code>productiondate</code> (DATE) a <code>produceddessert</code>, altrimenti non sapremo mai cosa è stato prodotto martedì.</div></div></div>
+    <div class="flip"><div class="in"><div class="fa"><h3>Chi è il cliente?</h3><div class="muted">Nome e cognome bastano?</div></div><div class="fb">No: gli omonimi esistono. Serve una chiave artificiale, <code>customerid SERIAL</code>, come nel file SQL (mancava nello schema logico della slide).</div></div></div>
+    <div class="flip"><div class="in"><div class="fa"><h3>200 di cosa?</h3><div class="muted">La quantità nella Dose</div></div><div class="fb"><code>quantity = 200</code> sono grammi? millilitri? pezzi? Aggiungere una colonna <code>unit</code> o dichiararlo nel nome: <code>quantity_g</code>.</div></div></div>
+    <div class="flip"><div class="in"><div class="fa"><h3>Quanto lotto ho usato?</h3><div class="muted">La tabella Utilizzo</div></div><div class="fb"><code>lotusage</code> dice <i>quale</i> lotto, non <i>quanto</i>. Con una colonna <code>quantity</code> potremmo gestire le scorte e stimare l'esposizione in caso di richiamo.</div></div></div>
+    <div class="flip"><div class="in"><div class="fa"><h3>Regione di chi?</h3><div class="muted">recipe.region</div></div><div class="fb">È la regione d'<b>origine della ricetta</b>, non del cliente. Un nome come <code>origin_region</code> evita domande sbagliate (lo vedremo nella sfida 6).</div></div></div>
+    <div class="flip"><div class="in"><div class="fa"><h3>Frigo o magazzino?</h3><div class="muted">location è testo libero</div></div><div class="fb">"Fridge B", "Warehouse C"… Una tabella <code>storagearea</code> con la temperatura reale permetterebbe controlli automatici sulla catena del freddo (sfida 7).</div></div></div>
+  </div>
+  <aside class="notes">Chiedere agli studenti di proporre miglioramenti prima di girare le carte. Ogni carta è collegata a un esercizio successivo.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 1 · Il caso di studio" data-title="Le viste dell'applicazione">
+  <h2>Le viste: dove nascono i dati</h2>
+  <p class="sub">Ogni campo di un modulo finisce in una colonna. Passa il mouse sui campi; premi il pulsante per vedere l'SQL generato.</p>
+  <div data-w="forms" style="flex:1;min-height:0"></div>
+  <aside class="notes">Il campo Data del modulo d'ordine non ha una colonna corrispondente: è la conferma della prima carta della revisione critica.</aside>
+</section>
+<!-- ============ CAP 2 ============ -->
+<section class="slide divider s" data-chap="Cap. 2 · Introduzione a SQL" data-title="Capitolo 2 · Introduzione a SQL" data-anchor="cap2">
+  <div class="kick">Capitolo 2</div>
+  <h1>Introduzione a SQL</h1>
+  <div class="haiku">Dati abbondanti,<br>tesori non sfruttati,<br>valore attende.</div>
+  <div class="dur">≈ 60 minuti, con esercizi</div>
+  <div class="num">02</div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Cos'è un database">
+  <h2>Cos'è un database, e perché serve un modello</h2>
+  <div class="row">
+    <div class="col" style="flex:.9">
+      <p>Un <b>database</b> è una raccolta organizzata di dati, gestita da un software (il <b>DBMS</b>) che li conserva, li protegge e permette di interrogarli.</p>
+      <p>La <b>modellazione dei dati</b> decide quali strutture servono, e come si collegano, per rispondere alle esigenze dell'attività.</p>
+      <div class="card b" style="font-size:19px">Il modello dei dati è la <b>mappa</b> per capire i dati dell'azienda e le regole che li governano.</div>
+    </div>
+    <div class="col" style="flex:1.1">
+      <div class="card f" style="margin-bottom:12px"><span class="pill c">1</span> <b>Concettuale</b> · cosa esiste nella realtà <span class="muted small">(modello E-R: Cliente, Ricetta, Lotto…)</span></div>
+      <div class="card k f" style="margin-bottom:12px"><span class="pill" style="background:var(--sky)">2</span> <b>Logico</b> · come lo rappresentiamo <span class="muted small">(tabelle, colonne, chiavi)</span></div>
+      <div class="card p f"><span class="pill g">3</span> <b>Fisico</b> · come lo memorizza il DBMS <span class="muted small">(PostgreSQL, tipi di dato, indici, file)</span></div>
+      <p class="f small muted" style="margin-top:14px">Nel capitolo 1 abbiamo fatto i passi 1 e 2. Il file <code>food.sql</code> è il passo 3.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="I database relazionali">
+  <h2>I database relazionali (RDBMS)</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card" style="margin-bottom:14px">
+        <div class="big" style="color:var(--straw)">1970</div>
+        <p style="margin:8px 0 0">Edgar F. Codd (IBM) pubblica <i>A Relational Model of Data for Large Shared Data Banks</i>: i dati si organizzano in <b>relazioni</b>, cioè tabelle.</p>
+      </div>
+      <p class="small muted">Oltre cinquant'anni dopo, il modello relazionale e SQL restano lo standard per i dati gestionali.</p>
+    </div>
+    <div class="col">
+      <h3>Seguono il modello relazionale</h3>
+      <div class="schema-chips" style="font-size:16px;margin-bottom:18px"><span>PostgreSQL</span><span>MySQL / MariaDB</span><span>SQLite</span><span>Oracle</span><span>Microsoft SQL Server</span><span>IBM Db2</span><span>Snowflake</span><span>BigQuery</span></div>
+      <h3>Altri modelli</h3>
+      <ul class="clean g" style="font-size:18px">
+        <li><b>Gerarchico</b> (es. IBM IMS) e <b>reticolare</b>: storici</li>
+        <li><b>A documenti</b> (es. MongoDB): dati come JSON</li>
+        <li><b>Chiave-valore</b> (es. Redis) e <b>a grafo</b> (es. Neo4j)</li>
+        <li><b>Vettoriali</b>: memorizzano embedding, li ritroveremo con l'IA</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Cos'è SQL">
+  <h2>SQL: dici <i>cosa</i> vuoi, non <i>come</i> ottenerlo</h2>
+  <p class="sub"><b>S</b>tructured <b>Q</b>uery <b>L</b>anguage: il linguaggio standard per interrogare e modificare i database relazionali. È <b>dichiarativo</b>.</p>
+  <div data-w="declarative" style="flex:1"></div>
+  <aside class="notes">Analogia: al banco della pasticceria chiedi "una torta al cioccolato", non spieghi al pasticcere in che ordine aprire i cassetti. Il DBMS ha un ottimizzatore che sceglie il piano di esecuzione.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Le famiglie di comandi SQL">
+  <h2>Le famiglie di comandi SQL</h2>
+  <p class="sub">Clicca una famiglia per vedere un esempio sul nostro database.</p>
+  <div data-w="families" style="flex:1"></div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Anatomia di una tabella">
+  <h2>Anatomia di una tabella</h2>
+  <p class="sub">Passa il mouse sulle parole a destra.</p>
+  <div class="row" data-w="anatomy"></div>
+  <aside class="notes">Tre regole: ogni colonna ha un nome e un tipo (dati omogenei); le righe non hanno un ordine garantito, se serve un ordine si usa ORDER BY; la chiave primaria identifica ogni riga.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="I tipi di dato">
+  <h2>I tipi di dato (PostgreSQL)</h2>
+  <p class="sub">Ogni colonna ha un solo tipo. Ecco quelli del nostro file <code>food.sql</code>.</p>
+  <div class="row">
+    <div class="col" style="flex:1.05">
+      <table class="t" style="font-size:17px">
+        <tr><th>Tipo</th><th>Cosa contiene</th><th>Nel caso</th></tr>
+        <tr><td><code>INTEGER</code> / <code>SERIAL</code></td><td>interi; SERIAL si autoincrementa</td><td><code>customerid</code></td></tr>
+        <tr><td><code>NUMERIC(p,s)</code></td><td>decimali esatti: p cifre, s dopo la virgola</td><td><code>price</code></td></tr>
+        <tr><td><code>VARCHAR(n)</code></td><td>testo fino a n caratteri</td><td><code>surname</code></td></tr>
+        <tr><td><code>TEXT</code></td><td>testo di lunghezza libera</td><td><code>address</code></td></tr>
+        <tr><td><code>DATE</code></td><td>una data (anno-mese-giorno)</td><td><code>expirydate</code></td></tr>
+        <tr><td><code>TIMESTAMP</code></td><td>data e ora</td><td class="muted">orario di sfornata?</td></tr>
+        <tr><td><code>BOOLEAN</code></td><td>vero / falso</td><td class="muted">senza glutine?</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:10px">Per i soldi si usa NUMERIC, non FLOAT: i numeri in virgola mobile introducono piccoli errori di arrotondamento.</p>
+    </div>
+    <div class="col" style="flex:.95">
+      <div class="card b" data-w="numeric"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Creare una tabella (DDL)">
+  <h2>Creare una tabella: il DDL</h2>
+  <p class="sub">Dal nostro <code>food.sql</code>. Passa il mouse sulle spiegazioni.</p>
+  <div class="row" data-w="ddl"></div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Il laboratorio SQL">
+  <h2>Il laboratorio SQL <span class="pill g">prova libera</span></h2>
+  <div class="row">
+    <div class="col" style="flex:.6">
+      <p style="font-size:19px">Scrivi una query e premi <b>Esegui</b> (o <span class="kbd">Ctrl</span>+<span class="kbd">Invio</span>).</p>
+      <p style="font-size:19px">Clicca un nome di tabella o di colonna per inserirlo nell'editor.</p>
+      <div class="card small"><b>Da provare</b><br><code>SELECT * FROM recipe;</code><br><code>SELECT * FROM dose;</code><br><code>SELECT name, phonenumber FROM customer;</code></div>
+    </div>
+    <div class="col" style="flex:1.4"><div class="pg" data-start="SELECT *&#10;FROM customer;"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="SELECT · FROM · WHERE">
+  <h2>La query base</h2>
+  <div class="row">
+    <div class="col" style="flex:.85">
+      <div data-w="clauses"></div>
+    </div>
+    <div class="col" style="flex:1.15"><div class="pg" data-start="SELECT cakecode, recipename, price&#10;FROM produceddessert&#10;WHERE price > 25&#10;LIMIT 3;"></div></div>
+  </div>
+  <aside class="notes">LIMIT non è standard ovunque: in SQL Server si usa TOP, nello standard FETCH FIRST n ROWS ONLY. PostgreSQL, MySQL e SQLite accettano LIMIT.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Filtrare i risultati">
+  <h2>Filtrare con WHERE</h2>
+  <div class="row">
+    <div class="col" style="flex:1.1">
+      <table class="t" style="font-size:16px">
+        <tr><th>Operatore</th><th>Significato</th><th>Esempio</th></tr>
+        <tr><td><code>=</code> <code>&lt;&gt;</code> (o <code>!=</code>)</td><td>uguale, diverso</td><td><code>region = 'Italian'</code></td></tr>
+        <tr><td><code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td>confronti</td><td><code>price &gt;= 30</code></td></tr>
+        <tr><td><code>BETWEEN a AND b</code></td><td>tra a e b, estremi inclusi</td><td><code>price BETWEEN 25 AND 35</code></td></tr>
+        <tr><td><code>IN (a, b)</code></td><td>uno dei valori elencati</td><td><code>ingrname IN ('Lemon','Butter')</code></td></tr>
+        <tr><td><code>LIKE '%test%'</code></td><td>contiene «test»</td><td><code>customtext LIKE '%Happy%'</code></td></tr>
+        <tr><td><code>LIKE 'test%'</code> / <code>'%test'</code></td><td>inizia / finisce con</td><td><code>location LIKE 'Fridge%'</code></td></tr>
+        <tr><td><code>IS NULL</code> / <code>IS NOT NULL</code></td><td>valore assente</td><td><code>customtext IS NULL</code></td></tr>
+      </table>
+      <p class="small muted" style="margin-top:8px"><code>= NULL</code> non funziona mai: NULL significa «sconosciuto», si controlla solo con IS NULL. In PostgreSQL LIKE distingue maiuscole e minuscole (ILIKE no).</p>
+    </div>
+    <div class="col" style="flex:.9"><div class="card" data-w="logic"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Esercizio 1 · Catena del freddo" data-ex="1">
+  <h2>Esercizio 1 <span class="pill">live</span></h2>
+  <div class="exercise" data-ex="e1"></div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Esercizio 2 · Ordinare e limitare" data-ex="1">
+  <h2>Ordinare e limitare <span class="pill">live</span></h2>
+  <div class="exercise" data-ex="e2,e3"></div>
+  <aside class="notes">ORDER BY colonna ASC (crescente, predefinito) o DESC (decrescente). Senza ORDER BY l'ordine delle righe non è garantito: "le prime 3" non ha senso senza un ordinamento.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="L'ordine di esecuzione">
+  <h2>Si scrive in un ordine, si esegue in un altro</h2>
+  <p class="sub">Premi «Esegui passo» per vedere cosa fa il DBMS, clausola per clausola.</p>
+  <div data-w="order" style="flex:1;display:flex;flex-direction:column"></div>
+  <aside class="notes">Conseguenza pratica: un alias definito nella SELECT non si può usare nella WHERE, perché la WHERE viene eseguita prima. HAVING invece vede le aggregazioni perché arriva dopo GROUP BY.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="GROUP BY">
+  <h2>GROUP BY: raggruppare e riassumere</h2>
+  <p class="sub">Le righe con lo stesso valore finiscono nello stesso gruppo; ogni gruppo diventa <b>una</b> riga del risultato.</p>
+  <div data-w="groupby" style="flex:1;display:flex;flex-direction:column"></div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Funzioni di aggregazione">
+  <h2>Le funzioni di aggregazione</h2>
+  <p class="sub">Calcolano un solo valore a partire da molte righe. Prova sui prezzi dei 6 dessert.</p>
+  <div data-w="agg" style="flex:1;display:flex;flex-direction:column"></div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="L'errore più comune con GROUP BY">
+  <h2>L'errore più comune con GROUP BY</h2>
+  <div class="row">
+    <div class="col">
+      <pre class="code">SELECT recipename, customtext, COUNT(*)
+FROM produceddessert
+GROUP BY recipename;</pre>
+      <div class="card s f" style="margin-top:16px;font-size:19px"><b>customtext</b> non è nel GROUP BY. Il gruppo «Chocolate Cake» ha due scritte diverse: quale mostrare? Ogni gruppo restituisce una sola riga, quindi non si può sapere.</div>
+      <div class="card p f" style="margin-top:12px;font-size:19px"><b>Regola:</b> nella SELECT solo colonne del GROUP BY oppure funzioni di aggregazione. In alternativa, aggiungi la colonna al GROUP BY.</div>
+    </div>
+    <div class="col">
+      <div class="pg" data-start="SELECT recipename, customtext, COUNT(*)&#10;FROM produceddessert&#10;GROUP BY recipename;"></div>
+      <p class="small muted" style="margin-top:6px">Attenzione: PostgreSQL dà errore. SQLite, il motore di questa pagina, è permissivo e sceglie una riga a caso: un risultato sbagliato senza avvisi è peggio di un errore.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="WHERE contro HAVING">
+  <h2>WHERE filtra le righe, HAVING filtra i gruppi</h2>
+  <div class="row">
+    <div class="col">
+      <pre class="code">SELECT recipename, COUNT(*) AS n
+FROM produceddessert
+WHERE price &gt; 20          -- prima: righe
+GROUP BY recipename
+HAVING COUNT(*) &gt;= 2      -- dopo: gruppi
+ORDER BY n DESC;</pre>
+      <ul class="clean" style="margin-top:14px;font-size:19px">
+        <li>HAVING si scrive <b>dopo</b> GROUP BY</li>
+        <li>può usare le colonne del GROUP BY e le funzioni di aggregazione</li>
+        <li>WHERE non può usare <code>COUNT(*)</code>: quando viene eseguita i gruppi non esistono ancora</li>
+      </ul>
+    </div>
+    <div class="col" data-w="having"></div>
+  </div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Esercizio 3 · Raggruppare" data-ex="1">
+  <h2>Raggruppare <span class="pill">live</span></h2>
+  <div class="exercise" data-ex="e4,e5"></div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="JOIN: combinare le tabelle">
+  <h2>JOIN: combinare due tabelle</h2>
+  <p class="sub">Serve almeno una colonna in comune: di solito la chiave esterna di una tabella e la chiave primaria dell'altra. I nomi possono essere diversi, il tipo di dato no.</p>
+  <div data-w="joinmatch" style="flex:1;display:flex;flex-direction:column"></div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="I quattro tipi di JOIN">
+  <h2>I quattro tipi di JOIN</h2>
+  <div data-w="joins" style="flex:1;display:flex;flex-direction:column"></div>
+  <aside class="notes">Correzione rispetto alla versione precedente: il FULL JOIN restituisce le righe comuni più quelle non abbinate di ENTRAMBE le tabelle (non solo della destra). SQLite supporta RIGHT e FULL JOIN dalla versione 3.39.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Alias e nomi qualificati">
+  <h2>Alias, nomi qualificati e join su più colonne</h2>
+  <div class="row">
+    <div class="col">
+      <h3>Stesso nome in due tabelle?</h3>
+      <p style="font-size:18px">Si qualifica la colonna con il nome della tabella, o meglio con un <b>alias</b> breve.</p>
+      <pre class="code">SELECT pd.cakecode, r.region
+FROM produceddessert <span class="k">AS</span> pd
+JOIN recipe r
+  ON pd.recipename = r.recipename;</pre>
+      <p class="small muted" style="margin-top:8px">Senza qualifica, <code>recipename</code> sarebbe ambiguo: esiste in entrambe le tabelle.</p>
+    </div>
+    <div class="col">
+      <h3>Chiave su più colonne</h3>
+      <p style="font-size:18px">La chiave di <code>dose</code> è la coppia (recipename, ingrname). Se un'altra tabella la richiama, il join usa <b>entrambe</b> le colonne.</p>
+      <pre class="code">SELECT …
+FROM dose d
+JOIN stock s
+  ON  d.recipename = s.recipename
+  AND d.ingrname   = s.ingrname;</pre>
+      <p class="small muted" style="margin-top:8px"><code>stock</code> è una tabella ipotetica, solo per l'esempio.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Join a catena">
+  <h2>Join a catena: dal cliente al lotto</h2>
+  <p class="sub">Se due tabelle non hanno colonne in comune, si passa per quelle intermedie. Premi → per aggiungere un anello alla catena.</p>
+  <div data-w="chain" style="flex:1;display:flex;flex-direction:column"></div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Modificare i dati">
+  <h2>Modificare i dati: INSERT, UPDATE, DELETE</h2>
+  <div class="row">
+    <div class="col" style="flex:.85">
+      <pre class="code" style="font-size:15px">INSERT INTO customer
+VALUES (6, 'Verdi', 'Anna',
+        'Via Roma 1, Torino', '+39 011 555 0101');
+
+UPDATE produceddessert
+SET price = 32
+WHERE cakecode = 'Cake001';
+
+DELETE FROM lotusage
+WHERE cakecode = 'Cake004';</pre>
+      <div class="card s" style="margin-top:14px;font-size:18px"><b>Mai UPDATE o DELETE senza WHERE</b>, a meno di volerlo davvero: modifica <i>tutte</i> le righe. Prima di cancellare, fai una SELECT con la stessa WHERE.</div>
+    </div>
+    <div class="col" style="flex:1.15"><div class="pg" data-start="UPDATE produceddessert&#10;SET price = 32&#10;WHERE cakecode = 'Cake001';&#10;&#10;SELECT cakecode, price FROM produceddessert;"></div></div>
+  </div>
+  <aside class="notes">Far provare l'UPDATE senza WHERE, mostrare il disastro, poi "Ripristina dati". Nel vero database le chiavi esterne impediscono di cancellare un cliente che ha ordini.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="Esercizio 4 · JOIN" data-ex="1">
+  <h2>Unire le tabelle <span class="pill">live</span></h2>
+  <div class="exercise" data-ex="e6,e7"></div>
+</section>
+
+<section class="slide" data-chap="Cap. 2 · Introduzione a SQL" data-title="CTE · WITH">
+  <h2>Le CTE: query a mattoncini con WITH</h2>
+  <div class="row">
+    <div class="col" style="flex:.9">
+      <p style="font-size:19px">Una <b>Common Table Expression</b> definisce un risultato temporaneo con un nome, da usare nella query che segue. Rende leggibili le query complicate: si risolve un pezzo alla volta.</p>
+      <pre class="code"><span class="cm">-- 1. definisco il mattoncino</span>
+WITH incassi AS (
+  SELECT recipename, SUM(price) AS tot
+  FROM produceddessert
+  GROUP BY recipename
+)
+<span class="cm">-- 2. lo uso come una tabella</span>
+SELECT r.region, i.tot
+FROM incassi i
+JOIN recipe r ON r.recipename = i.recipename;</pre>
+      <p class="small muted" style="margin-top:8px">Si possono definire più CTE separate da virgole: <code>WITH a AS (…), b AS (…)</code>.</p>
+    </div>
+    <div class="col" style="flex:1.1"><div class="exercise compact" data-ex="e8"></div></div>
+  </div>
+  <aside class="notes">Correzione: nell'esempio della versione precedente la CTE definiva NationalIDNumber e JobTitle, ma la query esterna selezionava EmployeeNumber e Title, colonne che la CTE non contiene. L'esempio ora usa il nostro caso.</aside>
+</section>
+<!-- ============ CAP 3 ============ -->
+<section class="slide divider g" data-chap="Cap. 3 · Il caso con SQL" data-title="Capitolo 3 · Risolviamo il caso con SQL" data-anchor="cap3">
+  <div class="kick">Capitolo 3</div>
+  <h1>Risolviamo il caso con SQL</h1>
+  <div class="haiku">Problemi reali,<br>query scolpisce il senso,<br>soluzioni nascono.</div>
+  <div class="dur">≈ 30 minuti · a coppie</div>
+  <div class="num">03</div>
+</section>
+
+<section class="slide" data-chap="Cap. 3 · Il caso con SQL" data-title="Le sfide del laboratorio" data-ex="1">
+  <h2 style="margin-bottom:12px">Le sfide del laboratorio <span class="pill">live</span></h2>
+  <div data-w="challenges" style="flex:1;display:flex;min-height:0"></div>
+  <aside class="notes">Lavorare a coppie. Le sfide 7 e 8 sono collegate: prima si scopre il lotto conservato male, poi si trovano i clienti da avvisare. La 9 è per chi finisce prima.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 3 · Il caso con SQL" data-title="Attenzione alla domanda">
+  <h2>Attenzione alla domanda, prima che alla query</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card s"><p class="small muted" style="margin:0">Domanda originale</p><p style="font:700 23px var(--hf);margin:4px 0 0">«In quale regione è più popolare ogni dessert ordinato?»</p></div>
+      <pre class="code f" style="margin-top:14px;font-size:15px">SELECT r.region, COUNT(pd.cakecode) AS total_orders
+FROM produceddessert pd
+JOIN recipe r ON pd.recipename = r.recipename
+GROUP BY r.region
+ORDER BY total_orders DESC;</pre>
+      <p class="f small muted" style="margin-top:8px">La query del file risponde a un'altra domanda: quanti ordini per regione di origine della ricetta.</p>
+    </div>
+    <div class="col">
+      <div class="card f" style="font-size:19px"><b>Perché la domanda non sta in piedi?</b><br>Ogni ricetta ha <b>una sola</b> regione (è la sua origine). «La regione dove un dolce è più popolare» richiederebbe la regione del <i>cliente</i>, che non abbiamo.</div>
+      <div class="card p f" style="margin-top:14px;font-size:19px"><b>Domanda corretta</b><br>«Quanti ordini riceviamo per ciascuna regione di origine delle ricette?»<br><span class="small muted">Risultato: French 2, Italian 2, American 1, British 1. Pari merito: senza un secondo criterio di ordinamento la classifica può cambiare tra un'esecuzione e l'altra.</span></div>
+      <div class="card b f" style="margin-top:14px;font-size:18px">Con l'IA vale lo stesso: una domanda ambigua produce una query «giusta» per la domanda sbagliata.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-chap="Cap. 3 · Il caso con SQL" data-title="Dalla query alla decisione">
+  <h2>Dalla query alla decisione</h2>
+  <p class="sub">Mettiamo insieme le sfide 7 e 8: in due query abbiamo fatto un'indagine di sicurezza alimentare.</p>
+  <div data-w="story" style="flex:1;display:flex;flex-direction:column"></div>
+</section>
+<!-- ============ CAP 4 ============ -->
+<section class="slide divider c" data-chap="Cap. 4 · Introduzione all'IA" data-title="Capitolo 4 · Introduzione all'IA" data-anchor="cap4">
+  <div class="kick">Capitolo 4</div>
+  <h1>Introduzione all'Intelligenza Artificiale</h1>
+  <div class="haiku">Pensiero in codice,<br>macchine che imparano,<br>futuro adesso.</div>
+  <div class="dur">≈ 40 minuti</div>
+  <div class="num">04</div>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="Di cosa parliamo">
+  <h2>Di cosa parliamo nei prossimi 40 minuti</h2>
+  <div class="grid3" style="flex:1;align-content:start">
+    <div class="card"><span class="pill c">1</span><h3 style="margin-top:10px">Le reti neurali</h3><p class="small" style="margin:0">Cos'è un neurone artificiale e come impara.</p></div>
+    <div class="card k"><span class="pill" style="background:var(--sky)">2</span><h3 style="margin-top:10px">Dai numeri alle parole</h3><p class="small" style="margin:0">Prossima parola, token, embedding, attenzione, transformer.</p></div>
+    <div class="card p"><span class="pill g">3</span><h3 style="margin-top:10px">La cassetta degli attrezzi</h3><p class="small" style="margin:0">Prompt, RAG, fine-tuning, strumenti e agenti.</p></div>
+  </div>
+  <div class="card b" style="margin-top:18px;font-size:18px"><b>Da guardare a casa:</b> Andrej Karpathy, <i>Intro to Large Language Models</i> (YouTube, 2023). Un'ora, chiarissimo, senza matematica pesante.</div>
+  <aside class="notes">Obiettivo: dare le intuizioni giuste, non la matematica. Ogni concetto ha un piccolo strumento interattivo.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="Il neurone artificiale">
+  <h2>Il neurone artificiale</h2>
+  <p class="sub">Un neurone fa una somma pesata degli ingressi, aggiunge un bias e passa il risultato a una funzione non lineare. Esempio: decidere se irrigare.</p>
+  <div data-w="neuron" style="flex:1;display:flex;min-height:0"></div>
+  <aside class="notes">La non linearità è fondamentale: senza, una rete di qualunque profondità sarebbe equivalente a una sola funzione lineare. Funzioni comuni: sigmoide, tanh, ReLU, GELU.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="Come impara una rete">
+  <h2>Come impara: sbagliare, misurare, correggere</h2>
+  <div class="row">
+    <div class="col" style="flex:.9">
+      <ul class="clean" style="font-size:19px">
+        <li>La rete fa una previsione e una <b>funzione di perdita</b> misura quanto sbaglia</li>
+        <li>La <b>retropropagazione</b> calcola, con la regola della catena, quanto ogni peso ha contribuito all'errore (il gradiente)</li>
+        <li>Ogni peso si sposta un poco nella direzione che riduce l'errore: è la <b>discesa del gradiente</b></li>
+        <li>Si ripete milioni di volte. Ottimizzatori come Adam adattano il passo per ogni peso</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:1.1" data-w="descent"></div>
+  </div>
+  <aside class="notes">Provare un learning rate troppo alto: la pallina rimbalza e diverge. Troppo basso: impara lentissimo. È uno degli iperparametri più importanti.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="Prevedere la prossima parola">
+  <h2>Dai numeri alle parole: prevedere la prossima</h2>
+  <p class="sub">Una lingua giocattolo di 10 parole. La rete legge le ultime 2 parole e dà una probabilità a ciascuna delle 10. Poi si ricomincia: il modello è <b>autoregressivo</b>.</p>
+  <div data-w="nextword" style="flex:1;display:flex;min-height:0"></div>
+  <aside class="notes">È solo un modello mentale. La temperatura cambia quanto il campionamento è "audace": bassa sceglie quasi sempre la parola più probabile, alta pesca anche le improbabili. Ecco perché a volte escono risposte strane.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="La scala dei modelli">
+  <h2>La stessa idea, in scala enorme</h2>
+  <div class="row">
+    <div class="col" style="flex:1.15" data-w="scale"></div>
+    <div class="col" style="flex:.85">
+      <div class="card" style="margin-bottom:12px"><b>Finestra di contesto</b> = quanti token il modello legge in ingresso. GPT-3 (2020): 2.048. Oggi molti modelli: da 128 mila a oltre 1 milione.</div>
+      <div class="card k" style="margin-bottom:12px"><b>Vocabolario</b> = quante uscite possibili. GPT-3: 50.257 token; i modelli recenti circa 100-200 mila.</div>
+      <div class="card p"><b>Parametri</b> = pesi e bias. Più parametri non garantisce un modello migliore, ma dentro la stessa famiglia di solito aiuta.</div>
+      <p class="small muted" style="margin-top:10px">I produttori dei modelli di frontiera spesso non dichiarano il numero di parametri.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="La tokenizzazione">
+  <h2>Tokenizzazione: il testo a pezzetti</h2>
+  <p class="sub">Il modello non legge parole ma <b>token</b>: parole intere, pezzi di parola o singoli caratteri. Scrivi una frase e confronta i tre metodi.</p>
+  <div data-w="tokens" style="flex:1;display:flex;flex-direction:column"></div>
+  <aside class="notes">La tokenizzazione a sottoparole (BPE, WordPiece) parte dai caratteri e fonde le coppie più frequenti finché raggiunge la dimensione di vocabolario voluta. In inglese 100 token sono circa 75 parole; l'italiano di solito richiede più token per lo stesso testo.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="Gli embedding">
+  <h2>Embedding: il significato come posizione</h2>
+  <p class="sub">Ogni token diventa un vettore di centinaia o migliaia di numeri. Parole con significati simili finiscono vicine. Qui una mappa a 2 dimensioni: clicca una parola.</p>
+  <div data-w="embed" style="flex:1;display:flex;min-height:0"></div>
+  <aside class="notes">Un id di token (cat = 345) non dice nulla del significato; un embedding sì. Gli embedding si imparano durante l'addestramento. Sono anche la base della ricerca semantica nei sistemi RAG.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="L'attenzione">
+  <h2>L'attenzione: a quali parole guardare</h2>
+  <p class="sub">Per capire una parola il modello pesa le altre parole della frase. Passa il mouse su una parola evidenziata.</p>
+  <div data-w="attention" style="flex:1;display:flex;flex-direction:column"></div>
+  <aside class="notes">Pesi illustrativi, non calcolati da un modello vero. Nell'attenzione "multi-testa" ci sono molti insiemi di pesi in parallelo, e ognuno impara a seguire relazioni diverse (grammatica, riferimenti, significato).</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="Il transformer">
+  <h2>Il transformer (2017)</h2>
+  <p class="sub">L'articolo <i>Attention Is All You Need</i> ha mostrato che l'attenzione da sola basta: niente più reti ricorrenti, tutto in parallelo e quindi molto più veloce da addestrare.</p>
+  <div class="grid3" style="flex:1;align-content:start">
+    <div class="card k"><h3>Solo encoder</h3><p class="small">Legge tutta la frase in entrambe le direzioni. Ottimo per <b>classificare</b> e cercare.</p><span class="pill" style="background:var(--sky)">BERT</span></div>
+    <div class="card s"><h3>Solo decoder</h3><p class="small">Ogni token guarda solo i precedenti (attenzione «mascherata»). Ottimo per <b>generare</b> testo.</p><span class="pill">GPT, Claude, Llama</span></div>
+    <div class="card p"><h3>Encoder + decoder</h3><p class="small">Legge un testo e ne genera un altro collegato. Nato per la <b>traduzione</b>.</p><span class="pill g">T5</span></div>
+  </div>
+  <div class="card b" style="margin-top:16px;font-size:18px">Ingredienti chiave: <b>codifica posizionale</b> (ogni token sa dove si trova), <b>auto-attenzione</b>, strati feed-forward (come la nostra piccola rete), molti blocchi impilati.</div>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="Valutare un modello">
+  <h2>Valutare un modello è difficile</h2>
+  <div class="row">
+    <div class="col">
+      <ul class="clean" style="font-size:20px">
+        <li>Il modello viene addestrato a prevedere la prossima parola, che non coincide con il nostro compito reale</li>
+        <li class="f">Le valutazioni umane restano le più affidabili, ma costano</li>
+        <li class="f">Si misura su un <b>insieme di test di riferimento</b> con risposte note</li>
+        <li class="f">Si può chiedere a un altro modello di dare un voto («LLM come giudice»), con cautela</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="card p f" style="font-size:20px"><b>Per il text-to-SQL è più facile</b>: possiamo eseguire la query generata e confrontare il risultato con quello atteso. È proprio ciò che fa il pulsante <b>Verifica</b> negli esercizi.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="Personalizzare un modello">
+  <h2>Adattare un modello alle nostre esigenze</h2>
+  <p class="sub">Dal più semplice al più impegnativo. Clicca un gradino.</p>
+  <div data-w="ladder" style="flex:1;display:flex;min-height:0"></div>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="Prompt engineering">
+  <h2>Prompt engineering: chiedere bene</h2>
+  <div data-w="prompt" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+  <aside class="notes">Sempre più spesso è un modello a scrivere il prompt per un altro modello (per esempio un assistente che scrive la descrizione per un generatore di immagini). Ma il contesto giusto, lo schema del database nel nostro caso, resta compito nostro.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="RAG">
+  <h2>RAG: generazione aumentata dal recupero</h2>
+  <p class="sub">Il modello non conosce il manuale HACCP della nostra pasticceria. Invece di riaddestrarlo, gli passiamo i pezzi giusti del manuale al momento della domanda.</p>
+  <div data-w="rag" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+  <aside class="notes">Il recupero può essere semantico (embedding e distanza coseno) o lessicale (BM25, TF-IDF); spesso si combinano. Il text-to-SQL usa la stessa idea: si recuperano le tabelle e gli esempi pertinenti e si mettono nel prompt.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="Fine-tuning">
+  <h2>Fine-tuning: un po' di addestramento in più</h2>
+  <div class="row">
+    <div class="col">
+      <p style="font-size:20px">Si parte dai pesi di un modello già addestrato e si continua l'addestramento su esempi del nostro compito, per esempio migliaia di coppie <i>domanda in italiano → query SQL</i> sul nostro database.</p>
+      <ul class="clean g" style="font-size:19px">
+        <li><b>Utile</b> per uno stile, un formato o un compito ristretto e ripetitivo</li>
+        <li><b>Rischio</b>: il modello può perdere parte delle capacità generali</li>
+        <li><b>Non adatto</b> a insegnare fatti che cambiano spesso: lì conviene il RAG</li>
+      </ul>
+    </div>
+    <div class="col" data-w="finetune"></div>
+  </div>
+</section>
+
+<section class="slide" data-chap="Cap. 4 · Introduzione all'IA" data-title="Strumenti e agenti">
+  <h2>Strumenti e agenti: il modello che agisce</h2>
+  <p class="sub">Un modello può decidere di usare uno strumento (eseguire una query, cercare sul web, chiamare una funzione), leggere il risultato e continuare. Premi «Passo successivo».</p>
+  <div data-w="agent" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+</section>
+
+<!-- ============ CAP 5 ============ -->
+<section class="slide divider s" data-chap="Cap. 5 · IA per l'analisi dei dati" data-title="Capitolo 5 · IA per l'analisi dei dati" data-anchor="cap5">
+  <div class="kick">Capitolo 5</div>
+  <h1>IA per l'analisi dei dati</h1>
+  <div class="haiku">Mente veloce,<br>dati in un lampo chiari,<br>tempo salvato.</div>
+  <div class="dur">≈ 25 minuti</div>
+  <div class="num">05</div>
+</section>
+
+<section class="slide" data-chap="Cap. 5 · IA per l'analisi dei dati" data-title="Il divario data-driven">
+  <h2>Tutti vogliono decidere con i dati. Pochi ci riescono</h2>
+  <div data-w="gap" style="flex:1;display:flex;min-height:0"></div>
+  <aside class="notes">Fonte: NewVantage Partners, Big Data Executive Survey 2018 (98,6% e 32,4%) e indagini successive (31,0% nel 2019, 26,5% nel 2022). Le aziende indicano come ostacolo principale cultura, persone e processi, non la tecnologia.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 5 · IA per l'analisi dei dati" data-title="Dove aiuta nell'agroalimentare">
+  <h2>Dove l'IA aiuta un'impresa agroalimentare</h2>
+  <p class="sub">Clicca un ramo per un esempio concreto.</p>
+  <div data-w="tree" style="flex:1;display:flex;min-height:0"></div>
+</section>
+
+<section class="slide" data-chap="Cap. 5 · IA per l'analisi dei dati" data-title="Dati, contesto e documenti">
+  <h2>Database, contesto e documenti diventano risposte</h2>
+  <p class="sub">L'IA rende l'analisi accessibile a chi non scrive SQL, e lascia al team tecnico più tempo per il lavoro strategico.</p>
+  <div data-w="lens" style="flex:1;display:flex;min-height:0"></div>
+</section>
+
+<section class="slide" data-chap="Cap. 5 · IA per l'analisi dei dati" data-title="Text-to-SQL dal vivo">
+  <h2>Text-to-SQL: dalla domanda alla query</h2>
+  <div data-w="t2s" style="flex:1;display:flex;min-height:0"></div>
+  <aside class="notes">Questa è una simulazione con risposte preparate, per mostrare il flusso anche senza connessione. La terza domanda è il caso interessante: il modello inventa una colonna (orderdate) che non esiste. Ricollegarsi alla carta "Manca la data" del capitolo 1.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 5 · IA per l'analisi dei dati" data-title="Esercizio con il vostro assistente IA" data-ex="1">
+  <h2>Ora tocca a voi, con un assistente IA <span class="pill">live</span></h2>
+  <div class="row">
+    <div class="col" style="flex:1.1">
+      <p style="font-size:18px">Copiate il prompt in un assistente (Claude, ChatGPT, Copilot, Gemini…), poi incollate la query ottenuta nel laboratorio qui sotto e verificatela.</p>
+      <pre class="code" id="ai-prompt" data-nohl style="font-size:12.5px;max-height:200px;white-space:pre-wrap"></pre>
+      <div class="bar" style="margin-top:8px"><button class="btn dk" data-copy="ai-prompt">Copia il prompt</button><span class="small muted" data-copied></span></div>
+    </div>
+    <div class="col" style="flex:.9">
+      <div class="card b" style="font-size:17px;margin-bottom:10px"><b>Domande da provare</b><br>· Quali ricette usano il burro e in che dose?<br>· Quale cliente ha speso di più?<br>· Quanti grammi di farina servono per tutti i dolci ordinati?</div>
+      <div class="card p" style="font-size:17px"><b>Checklist prima di fidarsi</b>
+        <ul class="clean g" style="font-size:16px;margin-top:4px">
+          <li>Le tabelle e le colonne esistono davvero?</li>
+          <li>I JOIN seguono le chiavi giuste?</li>
+          <li>Ha risposto alla domanda che avevo in mente?</li>
+          <li>Il risultato è plausibile? Lo controllo a mano su un caso</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div style="height:200px;display:flex;margin-top:6px"><div class="pg" data-start="-- incolla qui la query dell'assistente&#10;" data-compact="1"></div></div>
+  <aside class="notes">La terza domanda è utile: richiede di moltiplicare la dose per il numero di dolci, e molti assistenti dimenticano di contare i dolci per ricetta. Risposta: Chocolate Cake 2×200, Strawberry Tart 2×180, Lemon Pie 220, Vanilla Cupcake 150 = 1.130 g.</aside>
+</section>
+
+<section class="slide" data-chap="Cap. 5 · IA per l'analisi dei dati" data-title="Come l'avremmo risolto con Luxia">
+  <h2>Come avremmo potuto risolverlo più velocemente</h2>
+  <p class="sub">Luxia usa modelli di IA generativa per trasformare domande in linguaggio naturale in query, grafici e approfondimenti, e ricorda le interazioni passate per costruire una base di conoscenza dell'organizzazione.</p>
+  <div data-w="luxia" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+</section>
+
+<section class="slide" data-chap="Cap. 5 · IA per l'analisi dei dati" data-title="Questioni aperte">
+  <h2>Questioni aperte</h2>
+  <p class="sub">Su questi punti gli esperti non sono d'accordo. Ottimi temi per una discussione.</p>
+  <div class="grid3" style="flex:1;grid-auto-rows:1fr">
+    <div class="card"><h3>Allucinazioni</h3><p class="small" style="margin:0">I modelli inventano con sicurezza. Si possono eliminare, o solo ridurre e controllare?</p></div>
+    <div class="card"><h3>Leggi di scala</h3><p class="small" style="margin:0">Più dati e più calcolo continueranno a migliorare i modelli? I dati di qualità stanno finendo? I dati sintetici bastano?</p></div>
+    <div class="card"><h3>Oltre i transformer</h3><p class="small" style="margin:0">Serve un'altra svolta come quella del 2017, o basta perfezionare quello che abbiamo?</p></div>
+    <div class="card k"><h3>Dati e sovranità</h3><p class="small" style="margin:0">Dove finiscono i dati aziendali che diamo a un modello? Modelli locali o in cloud?</p></div>
+    <div class="card k"><h3>Regole</h3><p class="small" style="margin:0">L'AI Act europeo (Reg. UE 2024/1689) classifica i sistemi per livello di rischio e introduce obblighi graduali.</p></div>
+    <div class="card k"><h3>Energia e costi</h3><p class="small" style="margin:0">Addestrare e usare i modelli consuma molta energia. Quando ne vale la pena?</p></div>
+  </div>
+</section>
+
+<section class="slide dark" data-chap="Chiusura" data-title="Grazie">
+  <div class="row" style="align-items:center">
+    <div class="col" style="justify-content:center">
+      <h1 style="font-size:72px">Grazie!</h1>
+      <p style="font-size:26px;margin-top:16px">Domande?</p>
+      <div style="margin-top:34px;font-size:20px;line-height:1.7">
+        <b>Cosa portate a casa</b><br>
+        · Un modello dei dati è una mappa: va discusso prima di scrivere codice<br>
+        · SELECT, WHERE, GROUP BY, JOIN risolvono la maggior parte delle domande<br>
+        · L'IA scrive SQL in fretta, ma la verifica resta vostra
+      </div>
+    </div>
+    <div class="col" style="flex:.7;height:520px" data-w="cake2"></div>
+  </div>
+</section>
+
+</div>
+<div class="ui" aria-label="Controlli">
+<button data-u="p" aria-label="Indietro">←</button><button data-u="o">Panoramica</button><button data-u="no">Note</button><button data-u="t">Cronometro</button><button data-u="f">Schermo intero</button><button data-u="n" aria-label="Avanti">→</button>
+</div>
+<div class="notes-panel"></div>
+<div class="overview"><div class="ov-head"><span>Tutte le slide</span><span style="font:14px var(--mf);opacity:.7">Esc per chiudere · in rosso scuro gli esercizi</span></div><div class="ov-grid"></div></div>
+</div>
+<script>
+const DATA={"customer": {"cols": ["customerid", "surname", "name", "address", "phonenumber"], "rows": [[1, "Smith", "John", "123 Maple Street", "+1-202-555-0132"], [2, "Doe", "Jane", "456 Oak Road", "+1-202-555-0489"], [3, "Brown", "Charlie", "789 Pine Ave", "+1-202-555-0123"], [4, "Miller", "Eva", "25 Cherry Blvd", "+1-202-555-0908"], [5, "Black", "Robert", "1001 Elm Street", "+1-202-555-0982"]]}, "recipe": {"cols": ["recipename", "region"], "rows": [["Chocolate Cake", "French"], ["Strawberry Tart", "Italian"], ["Lemon Pie", "American"], ["Vanilla Cupcake", "British"]]}, "ingredient": {"cols": ["ingrname", "storagetemperature"], "rows": [["Flour", 25], ["Chocolate", 18], ["Strawberries", 4], ["Lemon", 8], ["Butter", 6], ["Vanilla", 20]]}, "ingredientlot": {"cols": ["ingrlotcode", "expirydate", "location", "ingrname"], "rows": [["IngrLot1", "2025-03-10", "Warehouse A", "Flour"], ["IngrLot2", "2024-12-25", "Warehouse B", "Chocolate"], ["IngrLot3", "2024-09-15", "Warehouse C", "Strawberries"], ["IngrLot4", "2025-01-01", "Fridge A", "Lemon"], ["IngrLot5", "2024-11-11", "Fridge B", "Butter"], ["IngrLot6", "2025-02-02", "Pantry 1", "Vanilla"]]}, "produceddessert": {"cols": ["cakecode", "customtext", "price", "customerid", "recipename"], "rows": [["Cake001", "Happy Birthday!", 30, 1, "Chocolate Cake"], ["Cake002", "Congrats!", 25.5, 2, "Strawberry Tart"], ["Cake003", "For your wedding", 40, 3, "Lemon Pie"], ["Cake004", "Just Because", 12, 1, "Vanilla Cupcake"], ["Cake005", "Happy Anniversary", 35, 4, "Chocolate Cake"], ["Cake006", "Get Well Soon", 28, 5, "Strawberry Tart"]]}, "lotusage": {"cols": ["cakecode", "ingrlotcode"], "rows": [["Cake001", "IngrLot1"], ["Cake001", "IngrLot2"], ["Cake001", "IngrLot5"], ["Cake002", "IngrLot1"], ["Cake002", "IngrLot3"], ["Cake002", "IngrLot5"], ["Cake003", "IngrLot1"], ["Cake003", "IngrLot4"], ["Cake003", "IngrLot5"], ["Cake004", "IngrLot1"], ["Cake004", "IngrLot6"], ["Cake004", "IngrLot5"], ["Cake005", "IngrLot1"], ["Cake005", "IngrLot2"], ["Cake005", "IngrLot5"], ["Cake006", "IngrLot1"], ["Cake006", "IngrLot3"], ["Cake006", "IngrLot5"]]}, "dose": {"cols": ["recipename", "ingrname", "quantity"], "rows": [["Chocolate Cake", "Flour", 200], ["Chocolate Cake", "Chocolate", 100], ["Chocolate Cake", "Butter", 50], ["Strawberry Tart", "Flour", 180], ["Strawberry Tart", "Strawberries", 120], ["Strawberry Tart", "Butter", 60], ["Lemon Pie", "Flour", 220], ["Lemon Pie", "Lemon", 80], ["Lemon Pie", "Butter", 40], ["Vanilla Cupcake", "Flour", 150], ["Vanilla Cupcake", "Vanilla", 10], ["Vanilla Cupcake", "Butter", 45]]}};
+const EXP={"e1": {"cols": ["ingrname", "storagetemperature"], "rows": [["Strawberries", 4], ["Lemon", 8], ["Butter", 6]]}, "e2": {"cols": ["cakecode", "recipename", "price"], "rows": [["Cake003", "Lemon Pie", 40], ["Cake005", "Chocolate Cake", 35], ["Cake001", "Chocolate Cake", 30]]}, "e3": {"cols": ["cakecode", "customtext", "price"], "rows": [["Cake001", "Happy Birthday!", 30], ["Cake005", "Happy Anniversary", 35]]}, "e4": {"cols": ["recipename", "n_dessert", "incasso"], "rows": [["Chocolate Cake", 2, 65], ["Lemon Pie", 1, 40], ["Strawberry Tart", 2, 53.5], ["Vanilla Cupcake", 1, 12]]}, "e5": {"cols": ["recipename", "n_dessert"], "rows": [["Chocolate Cake", 2], ["Strawberry Tart", 2]]}, "e6": {"cols": ["cakecode", "recipename", "surname", "name"], "rows": [["Cake001", "Chocolate Cake", "Smith", "John"], ["Cake002", "Strawberry Tart", "Doe", "Jane"], ["Cake003", "Lemon Pie", "Brown", "Charlie"], ["Cake004", "Vanilla Cupcake", "Smith", "John"], ["Cake005", "Chocolate Cake", "Miller", "Eva"], ["Cake006", "Strawberry Tart", "Black", "Robert"]]}, "e7": {"cols": ["customerid", "surname", "name"], "rows": [[6, "Verdi", "Anna"]]}, "e8": {"cols": ["cakecode", "recipename", "price"], "rows": [["Cake001", "Chocolate Cake", 30], ["Cake003", "Lemon Pie", 40], ["Cake005", "Chocolate Cake", 35]]}, "c1": {"cols": ["cakecode", "customtext", "price", "recipename", "region"], "rows": [["Cake001", "Happy Birthday!", 30, "Chocolate Cake", "French"], ["Cake004", "Just Because", 12, "Vanilla Cupcake", "British"]]}, "c2": {"cols": ["ingrname", "quantity"], "rows": [["Butter", 50], ["Chocolate", 100], ["Flour", 200]]}, "c3": {"cols": ["ingrlotcode", "ingrname", "expirydate", "location"], "rows": [["IngrLot3", "Strawberries", "2024-09-15", "Warehouse C"], ["IngrLot5", "Butter", "2024-11-11", "Fridge B"], ["IngrLot2", "Chocolate", "2024-12-25", "Warehouse B"]]}, "c4": {"cols": ["ingrlotcode", "ingrname", "location"], "rows": [["IngrLot1", "Flour", "Warehouse A"], ["IngrLot2", "Chocolate", "Warehouse B"], ["IngrLot5", "Butter", "Fridge B"]]}, "c5": {"cols": ["customerid", "surname", "name", "n_ordini", "totale_speso"], "rows": [[1, "Smith", "John", 2, 42], [3, "Brown", "Charlie", 1, 40], [4, "Miller", "Eva", 1, 35], [5, "Black", "Robert", 1, 28], [2, "Doe", "Jane", 1, 25.5]]}, "c6": {"cols": ["region", "n_ordini"], "rows": [["French", 2], ["Italian", 2], ["American", 1], ["British", 1]]}, "c7": {"cols": ["ingrlotcode", "ingrname", "storagetemperature", "location"], "rows": [["IngrLot3", "Strawberries", 4, "Warehouse C"]]}, "c8": {"cols": ["name", "surname", "phonenumber"], "rows": [["Jane", "Doe", "+1-202-555-0489"], ["Robert", "Black", "+1-202-555-0982"]]}, "c9": {"cols": ["cakecode", "ingrname"], "rows": []}, "t1": {"cols": ["cliente", "totale_speso"], "rows": [["John Smith", 42], ["Charlie Brown", 40], ["Eva Miller", 35], ["Robert Black", 28], ["Jane Doe", 25.5]]}, "t2": {"cols": ["ingrlotcode", "ingrname", "expirydate", "location"], "rows": [["IngrLot3", "Strawberries", "2024-09-15", "Warehouse C"], ["IngrLot5", "Butter", "2024-11-11", "Fridge B"], ["IngrLot2", "Chocolate", "2024-12-25", "Warehouse B"], ["IngrLot4", "Lemon", "2025-01-01", "Fridge A"], ["IngrLot6", "Vanilla", "2025-02-02", "Pantry 1"]]}, "t4": {"cols": ["recipename", "incasso"], "rows": [["Chocolate Cake", 65]]}, "orig6": {"cols": ["region", "total_orders"], "rows": [["Italian", 2], ["French", 2], ["British", 1], ["American", 1]]}};
+const EXJ={"e1": {"sql": "SELECT ingrname, storagetemperature\nFROM ingredient\nWHERE storagetemperature < 10;"}, "e2": {"sql": "SELECT cakecode, recipename, price\nFROM produceddessert\nORDER BY price DESC\nLIMIT 3;", "ordered": true}, "e3": {"sql": "SELECT cakecode, customtext, price\nFROM produceddessert\nWHERE customtext LIKE '%Happy%'\n  AND price BETWEEN 25 AND 35;"}, "e4": {"sql": "SELECT recipename,\n       COUNT(*)   AS n_dessert,\n       SUM(price) AS incasso\nFROM produceddessert\nGROUP BY recipename;"}, "e5": {"sql": "SELECT recipename, COUNT(*) AS n_dessert\nFROM produceddessert\nGROUP BY recipename\nHAVING COUNT(*) >= 2;"}, "e6": {"sql": "SELECT pd.cakecode, pd.recipename, c.surname, c.name\nFROM produceddessert pd\nJOIN customer c ON pd.customerid = c.customerid;"}, "e7": {"setup": "INSERT INTO customer VALUES (6, 'Verdi', 'Anna', 'Via Roma 1, Torino', '+39 011 555 0101');", "sql": "SELECT c.customerid, c.surname, c.name\nFROM customer c\nLEFT JOIN produceddessert pd ON c.customerid = pd.customerid\nWHERE pd.cakecode IS NULL;"}, "e8": {"sql": "WITH media AS (\n  SELECT AVG(price) AS prezzo_medio\n  FROM produceddessert\n)\nSELECT pd.cakecode, pd.recipename, pd.price\nFROM produceddessert pd, media\nWHERE pd.price > media.prezzo_medio;"}, "c1": {"sql": "SELECT pd.cakecode, pd.customtext, pd.price, r.recipename, r.region\nFROM produceddessert pd\nJOIN recipe r ON pd.recipename = r.recipename\nWHERE pd.customerid = 1;"}, "c2": {"sql": "SELECT ingrname, quantity\nFROM dose\nWHERE recipename = 'Chocolate Cake';"}, "c3": {"sql": "SELECT ingrlotcode, ingrname, expirydate, location\nFROM ingredientlot\nWHERE expirydate <= '2024-12-31'\nORDER BY expirydate;", "ordered": true}, "c4": {"sql": "SELECT lu.ingrlotcode, il.ingrname, il.location\nFROM lotusage lu\nJOIN ingredientlot il ON lu.ingrlotcode = il.ingrlotcode\nWHERE lu.cakecode = 'Cake001';"}, "c5": {"sql": "SELECT c.customerid, c.surname, c.name,\n       COUNT(*)      AS n_ordini,\n       SUM(pd.price) AS totale_speso\nFROM customer c\nJOIN produceddessert pd ON c.customerid = pd.customerid\nGROUP BY c.customerid, c.surname, c.name\nORDER BY totale_speso DESC;", "ordered": true}, "c6": {"sql": "SELECT r.region, COUNT(*) AS n_ordini\nFROM produceddessert pd\nJOIN recipe r ON pd.recipename = r.recipename\nGROUP BY r.region\nORDER BY n_ordini DESC, r.region;"}, "c7": {"sql": "SELECT il.ingrlotcode, i.ingrname, i.storagetemperature, il.location\nFROM ingredientlot il\nJOIN ingredient i ON il.ingrname = i.ingrname\nWHERE i.storagetemperature < 10\n  AND il.location NOT LIKE 'Fridge%';"}, "c8": {"sql": "SELECT DISTINCT c.name, c.surname, c.phonenumber\nFROM customer c\nJOIN produceddessert pd ON c.customerid = pd.customerid\nJOIN lotusage lu       ON pd.cakecode   = lu.cakecode\nWHERE lu.ingrlotcode = 'IngrLot3';"}, "c9": {"sql": "SELECT pd.cakecode, d.ingrname\nFROM produceddessert pd\nJOIN dose d ON d.recipename = pd.recipename\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM lotusage lu\n  JOIN ingredientlot il ON il.ingrlotcode = lu.ingrlotcode\n  WHERE lu.cakecode = pd.cakecode\n    AND il.ingrname = d.ingrname\n);"}, "t1": {"sql": "SELECT c.name || ' ' || c.surname AS cliente,\n       SUM(pd.price) AS totale_speso\nFROM customer c\nJOIN produceddessert pd ON pd.customerid = c.customerid\nGROUP BY c.customerid\nORDER BY totale_speso DESC;"}, "t2": {"sql": "SELECT ingrlotcode, ingrname, expirydate, location\nFROM ingredientlot\nWHERE expirydate < '2025-03-01'\nORDER BY expirydate;"}, "t4": {"sql": "SELECT recipename, SUM(price) AS incasso\nFROM produceddessert\nGROUP BY recipename\nORDER BY incasso DESC\nLIMIT 1;"}, "orig6": {"sql": "SELECT r.region, COUNT(pd.cakecode) AS total_orders\nFROM produceddessert pd\nJOIN recipe r ON pd.recipename = r.recipename\nGROUP BY r.region\nORDER BY total_orders DESC;"}};
+
+/* ---------- dati ---------- */
+const TABLE_ORDER=['customer','recipe','ingredient','ingredientlot','produceddessert','lotusage','dose'];
+const DDL=`CREATE TABLE customer (customerid INTEGER PRIMARY KEY, surname VARCHAR(255) NOT NULL, name VARCHAR(255) NOT NULL, address TEXT NOT NULL, phonenumber VARCHAR(20) NOT NULL);
+CREATE TABLE recipe (recipename VARCHAR(255) PRIMARY KEY, region VARCHAR(255) NOT NULL);
+CREATE TABLE ingredient (ingrname VARCHAR(255) PRIMARY KEY, storagetemperature INTEGER NOT NULL);
+CREATE TABLE ingredientlot (ingrlotcode VARCHAR(255) PRIMARY KEY, expirydate DATE NOT NULL, location VARCHAR(255) NOT NULL, ingrname VARCHAR(255) NOT NULL REFERENCES ingredient(ingrname));
+CREATE TABLE produceddessert (cakecode VARCHAR(255) PRIMARY KEY, customtext TEXT, price NUMERIC(10,2) NOT NULL, customerid INTEGER NOT NULL REFERENCES customer(customerid), recipename VARCHAR(255) NOT NULL REFERENCES recipe(recipename));
+CREATE TABLE lotusage (cakecode VARCHAR(255) NOT NULL REFERENCES produceddessert(cakecode), ingrlotcode VARCHAR(255) NOT NULL REFERENCES ingredientlot(ingrlotcode), PRIMARY KEY (cakecode, ingrlotcode));
+CREATE TABLE dose (recipename VARCHAR(255) NOT NULL REFERENCES recipe(recipename), ingrname VARCHAR(255) NOT NULL REFERENCES ingredient(ingrname), quantity NUMERIC(10,2) NOT NULL, PRIMARY KEY (recipename, ingrname));`;
+const FK={produceddessert:{customerid:'customer',recipename:'recipe'},ingredientlot:{ingrname:'ingredient'},lotusage:{cakecode:'produceddessert',ingrlotcode:'ingredientlot'},dose:{recipename:'recipe',ingrname:'ingredient'}};
+const PK={customer:['customerid'],recipe:['recipename'],ingredient:['ingrname'],ingredientlot:['ingrlotcode'],produceddessert:['cakecode'],lotusage:['cakecode','ingrlotcode'],dose:['recipename','ingrname']};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const fmt=v=>v===null||v===undefined?'NULL':typeof v==='number'?(Number.isInteger(v)?String(v):String(Math.round(v*100)/100)):String(v);
+
+/* ---------- evidenziazione SQL ---------- */
+const KW='SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|LIKE|ILIKE|BETWEEN|GROUP|BY|ORDER|HAVING|LIMIT|AS|ON|JOIN|INNER|LEFT|RIGHT|FULL|OUTER|DISTINCT|WITH|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DROP|ALTER|ADD|COLUMN|PRIMARY|KEY|FOREIGN|REFERENCES|SCHEMA|IF|EXISTS|DESC|ASC|GRANT|REVOKE|TO|BEGIN|COMMIT|ROLLBACK|CASE|WHEN|THEN|ELSE|END|UNION|ALL|SERIAL|INTEGER|VARCHAR|TEXT|NUMERIC|DATE|BOOLEAN|TIMESTAMP|WITHIN';
+const FN='COUNT|SUM|AVG|MIN|MAX|PERCENTILE_CONT|STRFTIME|ROUND|UPPER|LOWER|COALESCE';
+const HRE=new RegExp(`(--[^\\n]*)|('(?:[^']|'')*'?)|\\b(\\d+(?:\\.\\d+)?)\\b|\\b(${FN})(?=\\s*\\()|\\b(${KW})\\b`,'gi');
+function hl(src){let out='',last=0;src.replace(HRE,(m,c,s,n,f,k,i)=>{out+=esc(src.slice(last,i));last=i+m.length;
+ out+=c?`<span class="cm">${esc(c)}</span>`:s?`<span class="s1">${esc(s)}</span>`:n?`<span class="n">${n}</span>`:f?`<span class="fn">${esc(f)}</span>`:`<span class="kw">${esc(k)}</span>`;return m});
+ return out+esc(src.slice(last))}
+
+/* ---------- motore SQLite ---------- */
+let SQLJS=null,DB=null;const engineCbs=[];
+const onEngine=f=>SQLJS?f(true):engineCbs.push(f);
+function newDb(){const d=new SQLJS.Database();d.run(DDL);
+ for(const t of TABLE_ORDER){const T=DATA[t];const st=d.prepare(`INSERT INTO ${t} VALUES (${T.cols.map(()=>'?').join(',')})`);T.rows.forEach(r=>st.run(r));st.free()}
+ return d}
+function resetDb(){if(SQLJS){DB&&DB.close();DB=newDb()}}
+(function load(){const srcs=['https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js','https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js','https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-asm.js'];
+ let i=0;const fail=()=>{engineCbs.splice(0).forEach(f=>f(false));ENGINE_FAILED=true};
+ const next=()=>{if(i>=srcs.length)return fail();const s=document.createElement('script');s.src=srcs[i++];
+  s.onload=()=>{if(!window.initSqlJs)return next();initSqlJs().then(S=>{SQLJS=S;DB=newDb();engineCbs.splice(0).forEach(f=>f(true))}).catch(next)};
+  s.onerror=next;document.head.appendChild(s)};next()})();
+let ENGINE_FAILED=false;
+const ERRS=[[/no such column: (.+)/,'colonna inesistente: $1'],[/no such table: (.+)/,'tabella inesistente: $1'],[/near "(.+)": syntax error/,'errore di sintassi vicino a "$1"'],[/ambiguous column name: (.+)/,'nome di colonna ambiguo: $1 (aggiungi l\'alias della tabella)'],[/UNIQUE constraint failed: (.+)/,'chiave duplicata: esiste già una riga con lo stesso valore di $1'],[/incomplete input/,'query incompleta'],[/misuse of aggregate: (.+)/,'uso scorretto della funzione di aggregazione $1 (serve HAVING?)'],[/NOT NULL constraint failed: (.+)/,'manca un valore obbligatorio: $1'],[/FOREIGN KEY constraint failed/,'chiave esterna non valida']];
+const itErr=m=>{for(const[r,s]of ERRS)if(r.test(m))return m.replace(r,s);return m};
+function prep(sql){return sql.replace(/"?food"?\s*\.\s*(?=[a-z"])/gi,'').replace(/\bILIKE\b/gi,'LIKE')}
+function runSQL(sql){const res={sets:[],errors:[],changes:0};
+ if(!DB){res.errors.push('motore SQL non disponibile');return res}
+ try{for(const st of DB.iterateStatements(prep(sql))){try{const rows=[];while(st.step())rows.push(st.get());const cols=st.getColumnNames();
+   if(cols.length)res.sets.push({cols,rows});else res.changes+=DB.getRowsModified()}catch(e){res.errors.push(itErr(e.message))}finally{st.free()}}}
+ catch(e){res.errors.push(itErr(e.message))}
+ return res}
+function tableHTML(s,max=200){if(!s)return'';const isNum=s.rows.length&&s.cols.map((_,j)=>s.rows.every(r=>r[j]===null||typeof r[j]==='number'));
+ return `<table class="t"><tr>${s.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${s.rows.slice(0,max).map(r=>`<tr>${r.map((v,j)=>`<td class="${v===null?'null':isNum&&isNum[j]?'num':''}">${esc(fmt(v))}</td>`).join('')}</tr>`).join('')}</table>`}
+function outHTML(res){let h='';res.errors.forEach(e=>h+=`<div class="msg err">Errore: ${esc(e)}</div>`);
+ const s=res.sets[res.sets.length-1];
+ if(s)h+=`<div class="msg">${s.rows.length} ${s.rows.length===1?'riga':'righe'}</div>`+tableHTML(s);
+ else if(!res.errors.length)h+=`<div class="msg">Fatto. Righe modificate: ${res.changes}</div>`;
+ return h}
+
+/* ---------- verifica ---------- */
+const nv=v=>v===null||v===undefined?'NULL':typeof v==='number'?String(Math.round(v*100)/100):String(v).trim();
+function compare(stu,exp,ordered){
+ if(!stu)return[false,'La query non ha restituito una tabella.'];
+ if(stu.rows.length!==exp.rows.length)return[false,`Il risultato ha ${stu.rows.length} righe, ne aspettavo ${exp.rows.length}.`];
+ if(!exp.rows.length)return[true,'Corretto: nessuna riga, come atteso.'];
+ const colSig=(s,j)=>s.rows.map(r=>nv(r[j])).sort().join('\u0001');const used=new Set(),map=[];
+ for(let j=0;j<exp.cols.length;j++){const sig=colSig(exp,j);let k=stu.cols.findIndex((_,k)=>!used.has(k)&&colSig(stu,k)===sig);
+  if(k<0)return[false,`Manca una colonna con i valori di «${exp.cols[j]}» (o i valori non coincidono).`];used.add(k);map.push(k)}
+ const sr=stu.rows.map(r=>map.map(k=>nv(r[k])).join('\u0001')),er=exp.rows.map(r=>r.map(nv).join('\u0001'));
+ const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+ if(!same([...sr].sort(),[...er].sort()))return[false,'Le colonne ci sono, ma le righe non coincidono.'];
+ if(ordered&&!same(sr,er))return[false,'Valori giusti, ma l\'ordine delle righe è diverso.'];
+ return[true,stu.cols.length>exp.cols.length?'Corretto! (con qualche colonna in più)':'Corretto!']}
+
+/* ---------- editor / laboratorio ---------- */
+function makePG(el,opt={}){
+ const start=opt.start??el.dataset.start??'';el.classList.add('pg');if(el.dataset.compact)el.classList.add('cmp');
+ el.innerHTML=`<div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" aria-label="Editor SQL"></textarea></div>
+ <div class="bar"><button class="btn go" data-a="run">▶ Esegui</button>${opt.ex?'<button class="btn ok" data-a="check">✓ Verifica</button>':''}<button class="btn" data-a="reset">Ripristina dati</button><button class="btn" data-a="schema">Schema</button><span class="hint-k">Ctrl+Invio</span></div>
+ <div class="schema-chips" hidden>${TABLE_ORDER.map(t=>`<span data-ins="${t}"><b>${t}</b></span>`+DATA[t].cols.map(c=>`<span data-ins="${c}">${c}</span>`).join('')).join('')}</div>
+ <div class="verdict"></div><div class="out"><div class="msg">Il risultato apparirà qui.</div></div>`;
+ const ta=$('textarea',el),pre=$('pre',el);if(el.dataset.h)$('.ed',el).style.height=el.dataset.h+'px';const _x=0,out=$('.out',el),ver=$('.verdict',el),chips=$('.schema-chips',el);
+ const sync=()=>{pre.innerHTML=hl(ta.value)+'\n';pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft};
+ ta.value=start;sync();ta.addEventListener('input',()=>{sync();opt.onEdit&&opt.onEdit(ta.value)});ta.addEventListener('scroll',sync);
+ ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
+  else if(e.key==='Tab'){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');sync()}
+  else if(e.key==='Escape')ta.blur();e.stopPropagation()});
+ let last=null;
+ function run(){ver.className='verdict';if(!SQLJS){out.innerHTML=`<div class="msg err">${ENGINE_FAILED?'Motore SQL non caricato (serve una connessione internet).':'Il motore SQL si sta ancora caricando…'}</div>`+(opt.ex?`<div class="msg">Puoi comunque premere «Mostra soluzione» per vedere query e risultato atteso.</div>`:'');return null}
+  const r=runSQL(ta.value);last=r.sets[r.sets.length-1]||null;out.innerHTML=outHTML(r);return r}
+ el.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;const ins=e.target.closest('[data-ins]')?.dataset.ins;
+  if(ins){ta.focus();ta.setRangeText(ins,ta.selectionStart,ta.selectionEnd,'end');sync();opt.onEdit&&opt.onEdit(ta.value)}
+  if(a==='run')run();
+  if(a==='reset'){resetDb();out.innerHTML=`<div class="msg">${SQLJS?'Dati ripristinati: il database è tornato com\'era all\'inizio.':'Motore SQL non disponibile.'}</div>`;ver.className='verdict'}
+  if(a==='schema')chips.hidden=!chips.hidden;
+  if(a==='check'){const r=run();if(!r)return;const s=r.sets[r.sets.length-1];const ex=EXP[opt.ex];const[ok,msg]=r.errors.length&&!s?[false,'La query contiene un errore.']:compare(s,ex,EXD[opt.ex]?.ordered);
+   ver.className='verdict '+(ok?'yes':'no');ver.textContent=(ok?'✓ ':'✗ ')+msg;if(ok&&opt.onSolved)opt.onSolved()}});
+ return{set(v){ta.value=v;sync()},get:()=>ta.value,run,showExpected(){out.innerHTML=`<div class="msg">Risultato atteso</div>`+tableHTML(EXP[opt.ex])}}}
+
+/* ---------- esercizi ---------- */
+const SOLVED=new Set();
+function makeExercise(el){const keys=el.dataset.ex.split(','),compact=el.classList.contains('compact'),side=el.dataset.side;
+ let cur=keys[0];const saved={};
+ el.style.cssText+=';flex:1;display:flex;min-height:0;gap:24px;'+(compact?'flex-direction:column;gap:10px':'');
+ el.innerHTML=`${side?`<div class="side" style="width:270px;flex:none;overflow:auto"></div>`:''}<div class="task" style="${compact?'':'flex:.8'};display:flex;flex-direction:column;min-height:0"></div><div class="pgw" style="flex:1.2;display:flex;min-height:0"></div>`;
+ const task=$('.task',el),pgw=$('.pgw',el),sideEl=$('.side',el);let pg;
+ function renderSide(){if(!sideEl)return;sideEl.innerHTML=keys.map((k,i)=>{const d=EXD[k];return`<button class="choice" data-k="${k}" style="padding:8px 12px;margin:0 0 6px;font-size:16px;${k===cur?'border-color:var(--cocoa);background:var(--tint)':''}"><b>${i+1}. ${esc(d.title)}</b> ${SOLVED.has(k)?'<span class="status-ok">✓</span>':''} <span style="float:right;font-size:11px;color:var(--straw);letter-spacing:1px">${'●'.repeat(d.lvl||1)}<span style="color:var(--line)">${'●'.repeat(4-(d.lvl||1))}</span></span></button>`}).join('')}
+ function show(k){if(pg)saved[cur]=pg.get();cur=k;const d=EXD[k];
+  const tabs=!side&&keys.length>1?`<div class="tabs">${keys.map((x,i)=>`<button class="btn ${x===k?'sel':''}" data-k="${x}">${String.fromCharCode(65+i)} · ${esc(EXD[x].title)}${SOLVED.has(x)?' ✓':''}</button>`).join('')}</div>`:'';
+  task.innerHTML=`${tabs}${compact?'':`<div class="q">${esc(d.q)}</div>`}${compact?`<p style="font:700 20px var(--hf);margin:0 0 4px">${esc(d.q)}</p>`:''}${d.text?`<p style="font-size:18px">${d.text}</p>`:''}
+   <div class="hints">${(d.hints||[]).map((h,i)=>`<div class="h"><b>Suggerimento ${i+1}.</b> ${h}</div>`).join('')}
+   <div class="bar" style="margin-top:10px">${d.hints?.length?'<button class="btn" data-a="hint">Suggerimento</button>':''}<button class="btn dk" data-a="sol">Mostra soluzione</button></div>
+   <pre class="code sol" style="display:none;margin-top:10px;font-size:14.5px"></pre>${d.after?`<p class="small muted after" style="display:none;margin-top:8px">${d.after}</p>`:''}</div>`;
+  pg=makePG(pgw,{start:saved[k]??d.start??'',ex:k,onSolved(){SOLVED.add(k);renderSide();if(!side&&keys.length>1)$$('.tabs .btn',task).forEach(b=>{if(b.dataset.k===k&&!b.textContent.includes('✓'))b.textContent+=' ✓'})}});
+  renderSide()}
+ el.addEventListener('click',e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k&&k!==cur)return show(k);
+  const a=e.target.closest('[data-a]')?.dataset.a;
+  if(a==='hint'){const h=$$('.h:not(.on)',task)[0];h&&h.classList.add('on')}
+  if(a==='sol'){const p=$('.sol',task);p.style.display='block';p.innerHTML=hl(EXD[cur].sql);const af=$('.after',task);af&&(af.style.display='block');pg.showExpected();
+   if(!$('[data-a=use]',task)){const b=document.createElement('button');b.className='btn';b.dataset.a='use';b.textContent='Copia nell\'editor';p.after(b);b.style.marginTop='8px'}}
+  if(a==='use'){pg.set(EXD[cur].sql);pg.run()}});
+ show(cur)}
+
+const EXT={
+e1:{title:'Catena del freddo',q:'Quali ingredienti vanno conservati sotto i 10 °C?',text:'Mostra il nome e la temperatura di conservazione.',hints:['La tabella giusta è <code>ingredient</code>.','La condizione è <code>WHERE storagetemperature &lt; 10</code>.'],start:'SELECT \nFROM ingredient\nWHERE ;'},
+e2:{title:'I più cari',q:'Quali sono i 3 dessert più costosi?',text:'Mostra codice, ricetta e prezzo, dal più caro al meno caro.',hints:['Ordina con <code>ORDER BY price DESC</code>.','Aggiungi <code>LIMIT 3</code> alla fine.'],start:'SELECT cakecode, recipename, price\nFROM produceddessert\n'},
+e3:{title:'Auguri',q:'Quali dessert hanno una scritta con «Happy» e costano tra 25 e 35 €?',text:'Mostra codice, scritta e prezzo.',hints:['<code>customtext LIKE \'%Happy%\'</code>','<code>price BETWEEN 25 AND 35</code>, unite le due condizioni con AND.'],start:'SELECT cakecode, customtext, price\nFROM produceddessert\nWHERE '},
+e4:{title:'Incasso per ricetta',q:'Per ogni ricetta: quanti dessert abbiamo prodotto e quanto abbiamo incassato?',hints:['<code>GROUP BY recipename</code>','Nella SELECT: <code>COUNT(*)</code> e <code>SUM(price)</code>.'],start:'SELECT recipename\nFROM produceddessert\n'},
+e5:{title:'Ricette di successo',q:'Quali ricette sono state ordinate almeno 2 volte?',text:'Mostra la ricetta e il numero di dessert.',hints:['Parti dalla query dell\'esercizio A.','Filtra i gruppi con <code>HAVING COUNT(*) &gt;= 2</code>.'],start:'SELECT recipename, COUNT(*) AS n_dessert\nFROM produceddessert\nGROUP BY recipename\n'},
+e6:{title:'Chi ha ordinato cosa',q:'Per ogni dessert mostra codice, ricetta, cognome e nome del cliente.',hints:['<code>JOIN customer c ON pd.customerid = c.customerid</code>','Usa gli alias: <code>pd.cakecode</code>, <code>c.surname</code>…'],start:'SELECT pd.cakecode, pd.recipename\nFROM produceddessert pd\n'},
+e7:{title:'Cliente senza ordini',q:'Inserisci la nuova cliente Anna Verdi, poi trova i clienti che non hanno ancora ordinato.',text:'Esegui tutto insieme: prima l\'INSERT, poi la SELECT con un LEFT JOIN. Se riesegui, l\'INSERT segnala «chiave duplicata»: è normale, la SELECT funziona lo stesso.',hints:['<code>LEFT JOIN produceddessert pd ON c.customerid = pd.customerid</code>','Tieni solo chi non ha corrispondenze: <code>WHERE pd.cakecode IS NULL</code>.'],start:"INSERT INTO customer VALUES\n  (6, 'Verdi', 'Anna', 'Via Roma 1, Torino', '+39 011 555 0101');\n\nSELECT c.customerid, c.surname, c.name\nFROM customer c\n-- completa qui\n"},
+e8:{title:'Sopra la media',q:'Con una CTE, trova i dessert con prezzo superiore al prezzo medio.',hints:['<code>WITH media AS (SELECT AVG(price) AS prezzo_medio FROM produceddessert)</code>','<code>… FROM produceddessert pd, media WHERE pd.price &gt; media.prezzo_medio</code>'],start:'WITH media AS (\n  \n)\nSELECT cakecode, recipename, price\nFROM produceddessert pd, media\nWHERE '},
+c1:{lvl:1,title:'Gli ordini di un cliente',q:'Quali dessert ha ordinato il cliente con id 1?',text:'Mostra codice, scritta, prezzo, ricetta e regione della ricetta.',hints:['Ti servono <code>produceddessert</code> e <code>recipe</code>.','<code>WHERE pd.customerid = 1</code>'],start:'SELECT \nFROM produceddessert pd\n'},
+c2:{lvl:1,title:'La ricetta',q:'Quali ingredienti, e in che dose, servono per la Chocolate Cake?',hints:['Le dosi stanno nella tabella <code>dose</code>.','Le stringhe vanno tra apici singoli: <code>\'Chocolate Cake\'</code>.'],start:'SELECT \nFROM dose\n'},
+c3:{lvl:1,title:'Lotti in scadenza',q:'Quali lotti scadono entro il 31/12/2024 (incluso)?',text:'Ordinali per data di scadenza. Le date si scrivono come testo ISO: <code>\'2024-12-31\'</code>.',hints:['«Entro, incluso» significa <code>&lt;=</code>, non <code>&lt;</code>.','<code>ORDER BY expirydate</code>'],start:'SELECT ingrlotcode, ingrname, expirydate, location\nFROM ingredientlot\n'},
+c4:{lvl:2,title:'Carta d\'identità di un dolce',q:'Quali lotti sono stati usati per Cake001, e dove si trovano?',text:'Mostra codice del lotto, ingrediente e posizione.',hints:['<code>lotusage</code> dice quali lotti; <code>ingredientlot</code> dice dove sono.','<code>JOIN ingredientlot il ON lu.ingrlotcode = il.ingrlotcode</code>'],start:'SELECT \nFROM lotusage lu\n'},
+c5:{lvl:2,title:'I clienti migliori',q:'Quanto ha speso ogni cliente?',text:'Mostra id, cognome, nome, numero di ordini e totale speso, dal totale più alto.',hints:['JOIN tra <code>customer</code> e <code>produceddessert</code>, poi <code>GROUP BY</code> sul cliente.','<code>ORDER BY totale_speso DESC</code>'],start:'SELECT c.customerid, c.surname, c.name\nFROM customer c\n'},
+c6:{lvl:2,title:'Ordini per regione',q:'Quanti ordini riceviamo per ciascuna regione di origine delle ricette?',text:'Nella prossima slide discutiamo perché la domanda originale era diversa.',hints:['La regione sta in <code>recipe</code>.','<code>GROUP BY r.region</code> con <code>COUNT(*)</code>.'],start:'SELECT \nFROM produceddessert pd\nJOIN recipe r ON pd.recipename = r.recipename\n'},
+c7:{lvl:3,title:'Catena del freddo',q:'Ci sono lotti da conservare sotto i 10 °C che non si trovano in un frigorifero?',text:'I frigoriferi hanno una posizione che inizia con «Fridge». Mostra lotto, ingrediente, temperatura e posizione.',hints:['La temperatura sta in <code>ingredient</code>, la posizione in <code>ingredientlot</code>: serve un JOIN.','<code>il.location NOT LIKE \'Fridge%\'</code>'],start:'SELECT \nFROM ingredientlot il\n'},
+c8:{lvl:3,title:'Richiamo!',q:'Il lotto IngrLot3 è stato conservato male. Quali clienti dobbiamo avvisare?',text:'Nome, cognome e telefono, senza duplicati.',hints:['Percorso: customer → produceddessert → lotusage.','<code>SELECT DISTINCT</code> e <code>WHERE lu.ingrlotcode = \'IngrLot3\'</code>'],start:'SELECT DISTINCT \nFROM customer c\n'},
+c9:{lvl:4,title:'Controllo di coerenza',q:'Ci sono dessert per cui la ricetta prevede un ingrediente ma non risulta usato nessun lotto di quell\'ingrediente?',text:'Mostra codice del dessert e ingrediente mancante. Un risultato vuoto significa dati coerenti.',hints:['Parti da <code>produceddessert JOIN dose</code>: sono gli ingredienti che <i>dovrebbero</i> esserci.','Usa <code>WHERE NOT EXISTS (SELECT 1 FROM lotusage lu JOIN ingredientlot il … )</code>.'],start:'SELECT pd.cakecode, d.ingrname\nFROM produceddessert pd\nJOIN dose d ON d.recipename = pd.recipename\n',after:'Per vederla in azione: esegui <code>DELETE FROM lotusage WHERE cakecode = \'Cake004\' AND ingrlotcode = \'IngrLot6\';</code> e rilancia la query. Poi «Ripristina dati».'}};
+const EXD={};for(const k in EXJ)EXD[k]={...EXJ[k],...(EXT[k]||{})};
+
+const W={};
+/* ---------- torta a strati ---------- */
+W.cake=(el,small)=>{const L=[['customer','#f3d3a1','#e9b97a'],['produceddessert','#6b3b24','#552d1a'],['recipe · dose','#f7d7dc','#eab3bd'],['ingredient · lot','#f3d3a1','#e9b97a']];
+ const cx=230,rx=165,ry=40,h=62,top=190;let s='';
+ s+=`<ellipse cx="${cx}" cy="${top+L.length*h+26}" rx="${rx+60}" ry="${ry+16}" fill="#ffffff22"/><ellipse cx="${cx}" cy="${top+L.length*h+18}" rx="${rx+42}" ry="${ry+8}" fill="#f5e8dc"/>`;
+ for(let i=L.length-1;i>=0;i--){const y=top+i*h,[n,c,d]=L[i];
+  s+=`<g style="animation:in .6s ${.15*(L.length-i)}s both"><path d="M${cx-rx},${y} v${h} a${rx},${ry} 0 0 0 ${2*rx},0 v${-h} z" fill="${d}"/><ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/>
+  ${i>0?`<path d="M${cx-rx},${y+4} a${rx},${ry} 0 0 0 ${2*rx},0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/>`:''}
+  <line x1="${cx+rx+6}" y1="${y+h/2+18}" x2="${cx+rx+44}" y2="${y+h/2+18}" stroke="#d9bfae" stroke-width="1.5"/><text x="${cx+rx+50}" y="${y+h/2+23}" fill="#f5e8dc" font-family="JetBrains Mono,monospace" font-size="15">${n}</text></g>`}
+ s+=`<g style="animation:in .6s .9s both"><path d="M${cx-rx+8},${top-2} q20,26 40,0 q20,26 40,0 q20,26 40,0 q20,26 40,0 q20,26 40,0 q20,26 40,0 q20,26 40,0 q20,26 40,0" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+ <rect x="${cx-7}" y="${top-120}" width="14" height="95" rx="5" fill="#f1bf47"/><rect x="${cx-7}" y="${top-120}" width="14" height="95" rx="5" fill="url(#st)"/>
+ <path d="M${cx},${top-170} c18,22 14,40 0,46 c-14,-6 -18,-24 0,-46z" fill="#ffb347"><animateTransform attributeName="transform" type="scale" values="1 1;1.06 .94;1 1" dur="1.4s" repeatCount="indefinite" additive="sum"/></path>
+ <text x="${cx}" y="${top-182}" text-anchor="middle" fill="#f5e8dc" font-family="Archivo" font-weight="800" font-size="20">SQL</text>
+ <circle cx="${cx-80}" cy="${top-14}" r="20" fill="#d4334a"/><path d="M${cx-88},${top-34} l8,8 l8,-8" stroke="#5a8a33" stroke-width="5" fill="none"/>
+ <circle cx="${cx+86}" cy="${top-12}" r="18" fill="#d4334a"/><path d="M${cx+79},${top-30} l7,7 l7,-7" stroke="#5a8a33" stroke-width="5" fill="none"/>
+ <g fill="#f1bf47"><path d="M${cx+130},${top-140} l6,16 l16,6 l-16,6 l-6,16 l-6,-16 l-16,-6 l16,-6z"/><path d="M${cx+175},${top-90} l4,10 l10,4 l-10,4 l-4,10 l-4,-10 l-10,-4 l10,-4z"/></g>
+ <text x="${cx+160}" y="${top-150}" fill="#f1bf47" font-family="Archivo" font-weight="800" font-size="20">IA</text></g>`;
+ el.innerHTML=`<svg viewBox="0 0 640 560" style="width:100%;height:100%"><defs><pattern id="st" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="7" height="14" fill="#d4334a"/></pattern></defs>${s}</svg>`};
+W.cake2=el=>W.cake(el,1);
+
+/* ---------- agenda ---------- */
+W.agenda=el=>{const B=[[0,15,'Il caso di studio','var(--cocoa)','cap1'],[15,75,'Introduzione a SQL','var(--straw)','cap2',1],[75,105,'Il caso con SQL','#41692a','cap3',1],[105,115,'Pausa','#b9aaa0'],[115,155,'Introduzione all\'IA','var(--cocoa)','cap4'],[155,180,'IA per i dati','var(--straw)','cap5',1]];
+ const D=['Rileggiamo il testo, il modello E-R e lo schema. Revisione critica.','Tabelle, tipi, SELECT, filtri, GROUP BY, JOIN, CTE. Otto esercizi live.','Nove sfide sul database della pasticceria, a coppie.','','Neuroni, parole, token, embedding, transformer, RAG, agenti.','Text-to-SQL, esercizio con un assistente IA, questioni aperte, domande.'];
+ el.innerHTML=`<div style="display:flex;height:120px;border-radius:14px;overflow:hidden;margin-top:10px">${B.map(([a,b,t,c,an,ex],i)=>`<button data-go="${an||''}" style="flex:${b-a};border:0;background:${c};color:#fff;text-align:left;padding:12px;position:relative;${ex?'background-image:repeating-linear-gradient(135deg,#ffffff22 0 10px,transparent 10px 20px)':''};animation:in .5s ${i*.08}s both"><div style="font:700 ${b-a<15?14:18}px/1.15 var(--hf)">${t}</div><div style="font:13px var(--mf);opacity:.85;position:absolute;bottom:10px">${b-a}′</div></button>`).join('')}</div>
+ <div style="display:flex;justify-content:space-between;font:13px var(--mf);color:var(--muted);margin-top:6px">${[0,30,60,90,120,150,180].map(m=>`<span>${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}</span>`).join('')}</div>
+ <div class="grid3" style="margin-top:24px">${B.filter(b=>b[4]).map((b,i)=>`<div class="card"><b>${b[2]}</b><p class="small" style="margin:4px 0 0">${D[B.indexOf(b)]}</p></div>`).join('')}</div>`;
+ el.addEventListener('click',e=>{const g=e.target.closest('[data-go]')?.dataset.go;g&&goAnchor(g)})};
+
+W['engine-status']=el=>{onEngine(ok=>{el.className=ok?'status-ok':'status-no';el.textContent=ok?'✓ pronto':'✗ non caricato: serve internet'})};
+
+/* ---------- entità nel testo ---------- */
+const ECOL={c:'#fbe8eb',d:'#fdf3d8',r:'#ebf3e2',i:'#e5f0f8',l:'#efe4f7',a:'#f3ece6',x:'#ffd2d9',p:'transparent'};
+W.entities=el=>{const slide=el.closest('.slide');slide._onfrag=()=>{const on=new Set($$('li.f.on',slide).map(l=>l.dataset.show));
+ $$('[data-e]',el).forEach(s=>{const k=s.dataset.e,a=on.has(k);s.style.background=a?ECOL[k]:'transparent';s.style.borderRadius='5px';s.style.padding='0 3px';s.style.fontWeight=a?700:400;s.style.transition='all .3s';s.style.outline=a&&k==='x'?'2px dashed var(--straw)':'none'})}};
+
+/* ---------- rintracciabilità ---------- */
+W.trace=el=>{const N=[['Fornitore','Fragole fresche','🚚'],['Lotto IngrLot3','Strawberries · scad. 15/09/2024','#'],['Pasticceria','Magazzino Warehouse C','⌂'],['Dessert','Cake002 · Cake006','◔'],['Clienti','Jane Doe · Robert Black','☺']];
+ el.innerHTML=`<div style="display:flex;align-items:center;gap:0;margin-top:50px">${N.map(([t,s],i)=>`<div class="tn card" style="flex:1;text-align:center;transition:all .4s;padding:40px 10px"><div style="font:800 23px var(--hf)">${t}</div><div class="small" style="margin-top:4px;opacity:.75">${s}</div></div>${i<N.length-1?`<svg width="44" height="24" viewBox="0 0 44 24" style="flex:none"><path d="M2 12h34m-8-8 8 8-8 8" stroke="var(--cocoa2)" stroke-width="3" fill="none"/></svg>`:''}`).join('')}</div>
+ <div style="display:flex;justify-content:space-between;margin-top:14px;font:600 16px var(--mf);color:var(--muted)"><span>← un passo indietro: da chi l'ho ricevuto?</span><span>un passo avanti: a chi l'ho dato? →</span></div>
+ <div class="bar" style="margin-top:26px"><button class="btn go" data-a="rec">Simula un richiamo</button><span class="tmsg" style="font-size:18px"></span></div>`;
+ const ns=$$('.tn',el),msg=$('.tmsg',el);
+ el.addEventListener('click',e=>{if(e.target.dataset.a!=='rec')return;ns.forEach(n=>{n.style.background='';n.style.color=''});msg.textContent='';
+  [1,0,2,3,4].forEach((k,i)=>setTimeout(()=>{ns[k].style.background=k===1?'var(--straw)':'var(--straw-t)';ns[k].style.color=k===1?'#fff':'';
+   msg.textContent=['Il lotto IngrLot3 è sospetto.','Indietro: avvisiamo il fornitore.','Avanti: dove è stato conservato?','…in quali dolci è finito?','…e a quali clienti telefonare. Senza la tabella lotusage non lo sapremmo.'][i]},i*700))})};
+
+/* ---------- diagramma E-R ---------- */
+W.er=el=>{const E={cli:[150,150,170,'Cliente'],des:[470,150,200,'Dessert prodotto'],ric:[880,150,160,'Ricetta'],lot:[470,400,200,'Lotto ingrediente'],ing:[880,400,160,'Ingrediente']};
+ const R=[['ord','Ordina',395,178,'cli','des','(1,N)','(1,1)'],['tip','Tipo',775,178,'des','ric','(1,1)','(0,N)'],['uti','Utilizzo',570,300,'des','lot','(1,N)','(0,N)'],['dos','Dose',960,300,'ric','ing','(1,N)','(0,N)'],['app','Appartiene',775,428,'lot','ing','(1,1)','(0,N)']];
+ const A={cli:[['ID cliente',1],['Cognome'],['Nome'],['Indirizzo'],['Telefono']],des:[['Codice',1],['Scritta'],['Prezzo']],ric:[['Nome',1],['Regione']],lot:[['Codice lotto',1],['Scadenza'],['Posizione']],ing:[['Nome',1],['Temp. conservazione']]};
+ let s='';
+ for(const[k,[x,y,w]]of Object.entries(E)){const at=A[k];at.forEach(([n,key],i)=>{let cx,cy,tx,ty,anc='middle';
+   if(k==='cli'){cx=110;cy=100+i*34;tx=98;ty=cy+5;anc='end'}
+   else if(y<300){cx=x+25+i*(w-20)/Math.max(1,at.length-1)*(at.length>1?1:0);cy=95;tx=cx;ty=78}
+   else{cx=x+25+i*(w-30)/Math.max(1,at.length-1);cy=490;tx=cx;ty=515}
+   const bx=k==='cli'?x:cx,by=k==='cli'?y+28:(y<300?y:y+56);
+   s+=`<g class="hl" data-n="${k}"><line x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="#9c8a80" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="6" fill="${key?'#22160f':'#fff'}" stroke="#22160f" stroke-width="1.5"/><text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="14" fill="#6f6058">${n}</text></g>`})}
+ const lp=(p,cx,cy)=>{const dx=cx-p[0],dy=cy-p[1];return Math.abs(dx)>Math.abs(dy)?[p[0]+Math.sign(dx)*26,p[1]-10]:[p[0]+30,p[1]+Math.sign(dy)*20+5]};
+ R.forEach(([k,n,cx,cy,a,b,ca,cb])=>{const[ax,ay,aw]=E[a],[bx,by,bw]=E[b];const pa=ay===by?[ax+aw,ay+28]:[ax+aw/2,ay+56],pb=ay===by?[bx,by+28]:[bx+bw/2,by];
+  if(a==='lot'){pa[0]=ax+aw;pa[1]=ay+28;pb[0]=bx;pb[1]=by+28}
+  s+=`<g class="hl" data-r="${a} ${b}"><line x1="${pa[0]}" y1="${pa[1]}" x2="${cx}" y2="${cy}" stroke="#22160f" stroke-width="2"/><line x1="${cx}" y1="${cy}" x2="${pb[0]}" y2="${pb[1]}" stroke="#22160f" stroke-width="2"/>
+  <path d="M${cx-62},${cy} L${cx},${cy-30} L${cx+62},${cy} L${cx},${cy+30}Z" fill="#fdf3d8" stroke="#22160f" stroke-width="2"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-weight="700" font-size="15">${n}</text>
+  <text x="${lp(pa,cx,cy)[0]}" y="${lp(pa,cx,cy)[1]}" text-anchor="middle" font-family="JetBrains Mono" font-size="13" fill="#d4334a" font-weight="700">${ca}</text>
+  <text x="${lp(pb,cx,cy)[0]}" y="${lp(pb,cx,cy)[1]}" text-anchor="middle" font-family="JetBrains Mono" font-size="13" fill="#d4334a" font-weight="700">${cb}</text></g>`;
+  if(k==='dos')s+=`<g class="hl" data-n="ric ing"><line x1="${cx+62}" y1="${cy}" x2="${cx+98}" y2="${cy}" stroke="#9c8a80" stroke-width="1.5"/><circle cx="${cx+104}" cy="${cy}" r="6" fill="#fff" stroke="#22160f" stroke-width="1.5"/><text x="${cx+116}" y="${cy+5}" font-size="14" fill="#6f6058">Quantità</text></g>`});
+ for(const[k,[x,y,w,n]]of Object.entries(E))s+=`<g class="hl ent" data-n="${k}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${w}" height="56" rx="8" fill="#fff" stroke="#22160f" stroke-width="2.5"/><text x="${x+w/2}" y="${y+34}" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="18">${n}</text></g>`;
+ el.innerHTML=`<svg viewBox="0 0 1160 530">${s}</svg>`;
+ const nb={};R.forEach(r=>{(nb[r[4]]??=new Set([r[4]])).add(r[5]);(nb[r[5]]??=new Set([r[5]])).add(r[4])});
+ $$('.ent',el).forEach(g=>{g.addEventListener('mouseenter',()=>{const k=g.dataset.n,ns=nb[k];$$('.hl',el).forEach(x=>{const on=x.dataset.r?x.dataset.r.split(' ').includes(k):x.dataset.n.split(' ').some(n=>n===k||(x.classList.contains('ent')&&ns.has(n)));x.style.opacity=on?1:.15});
+  $$('.ent rect',el).forEach(r=>r.setAttribute('fill','#fff'));$('rect',g).setAttribute('fill','#fbe8eb')});
+  g.addEventListener('mouseleave',()=>{$$('.hl',el).forEach(x=>x.style.opacity=1);$('rect',g).setAttribute('fill','#fff')})})};
+
+/* ---------- schema logico ---------- */
+W.schema=el=>{let cur='produceddessert';
+ el.innerHTML=`<div style="display:flex;gap:10px">${TABLE_ORDER.map(t=>`<button class="tc card" data-t="${t}" style="flex:1 1 auto;border:2px solid transparent;text-align:left;padding:10px 12px;font-size:14px;transition:all .25s"><div style="font:800 15px var(--hf);margin-bottom:6px">${t}</div>${DATA[t].cols.map(c=>{const fk=FK[t]?.[c];return`<div class="mono" data-fk="${fk||''}" style="font-size:12.5px;line-height:1.6;${PK[t].includes(c)?'text-decoration:underline;font-weight:700;':''}${fk?'color:var(--sky);':''}">${c}${fk?' →':''}</div>`}).join('')}</button>`).join('')}</div>
+ <div class="sdata" style="flex:1;overflow:auto;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px"></div>`;
+ const show=t=>{cur=t;$$('.tc',el).forEach(b=>{b.style.borderColor=b.dataset.t===t?'var(--cocoa)':'transparent';b.style.background=b.dataset.t===t?'#fff':''});
+  const fks=FK[t]?Object.entries(FK[t]).map(([c,r])=>`<code>${c}</code> → <code>${r}</code>`).join(' · '):'nessuna chiave esterna';
+  $('.sdata',el).innerHTML=`<div class="small muted" style="margin-bottom:4px"><b style="color:var(--ink)">${t}</b> · ${DATA[t].rows.length} righe · chiave primaria (${PK[t].join(', ')}) · ${fks}</div>`+tableHTML(DATA[t])};
+ el.addEventListener('click',e=>{const t=e.target.closest('[data-t]')?.dataset.t;t&&show(t)});
+ el.addEventListener('mouseover',e=>{const f=e.target.closest('[data-fk]')?.dataset.fk;$$('.tc',el).forEach(b=>b.style.boxShadow=f&&b.dataset.t===f?'0 0 0 3px var(--sky)':'')});
+ show(cur)};
+
+/* ---------- moduli ---------- */
+W.forms=el=>{const F={ord:{name:'Nuovo ordine',groups:[['Ordine',[['Data','20 novembre','—',1]]],['Cliente',[['Cognome','Rossi','customer.surname'],['Nome','Paolo','customer.name'],['Indirizzo','Largo Paolo Braccini 2','customer.address'],['Telefono','+39 011 670 0000','customer.phonenumber']]],['Dolce',[['Codice','1120RSSPLL','produceddessert.cakecode'],['Ricetta','Sachertorte','produceddessert.recipename → recipe'],['Scritta','Buon compleanno!','produceddessert.customtext'],['Prezzo','20,00 €','produceddessert.price']]]],
+  btn:'Conferma ordine',sql:`INSERT INTO customer (surname, name, address, phonenumber)
+VALUES ('Rossi', 'Paolo', 'Largo Paolo Braccini 2', '+39 011 670 0000');
+-- il database assegna customerid = 6
+
+INSERT INTO produceddessert
+VALUES ('1120RSSPLL', 'Buon compleanno!', 20.00, 6, 'Sachertorte');
+-- 'Sachertorte' deve esistere in recipe (chiave esterna)!
+
+-- e la data «20 novembre»? Nessuna colonna dove salvarla.`},
+ lab:{name:'Laboratorio',groups:[['Dolce',[['Codice','1120RSSPLL','produceddessert.cakecode'],['Ricetta','Sachertorte','produceddessert.recipename'],['Scritta','Buon compleanno!','produceddessert.customtext']]],['Ingrediente → lotto',[['Cioccolato','XXAB25NN','lotusage.ingrlotcode'],['Farina 00','MGTRZZ98','lotusage.ingrlotcode'],['Albumi','da compilare','lotusage.ingrlotcode'],['Zucchero','da compilare','lotusage.ingrlotcode'],['Burro','da compilare','lotusage.ingrlotcode']]]],
+  btn:'Dolce pronto!',sql:`INSERT INTO lotusage (cakecode, ingrlotcode)
+VALUES ('1120RSSPLL', 'XXAB25NN'),   -- cioccolato
+       ('1120RSSPLL', 'MGTRZZ98');   -- farina 00
+-- una riga per ogni lotto usato: è così che
+-- in caso di richiamo risaliamo ai clienti.`}};
+ let cur='ord';
+ const draw=()=>{const f=F[cur];el.innerHTML=`<div class="row" style="height:100%"><div class="col" style="flex:1.35"><div class="tabs">${Object.entries(F).map(([k,v])=>`<button class="btn ${k===cur?'sel':''}" data-f="${k}">${v.name}</button>`).join('')}</div>
+  <div class="card" style="flex:1;overflow:auto;padding:14px 18px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 22px">${f.groups.map(([g,fs])=>`<div><div style="font:700 15px var(--hf);margin:6px 0 4px;color:var(--cocoa2)">${g}</div>${fs.map(([l,v,c,miss])=>`<div class="field" style="grid-template-columns:96px 1fr"><span>${l}</span><span class="v ${miss?'miss':''}" data-c="${c}">${v}</span></div>`).join('')}</div>`).join('')}</div>
+  <div class="bar" style="margin-top:10px"><button class="btn" >Annulla</button><button class="btn go" data-a="go">${f.btn}</button></div></div></div>
+  <div class="col" style="flex:.65"><div class="card b" style="font:600 16px var(--mf);min-height:56px;margin-top:48px;overflow-wrap:anywhere" data-tip>Passa sopra un campo…</div><pre class="code fsql" style="margin-top:14px;font-size:13px;white-space:pre-wrap;display:none"></pre></div></div>`};
+ el.addEventListener('mouseover',e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;const t=$('[data-tip]',el);t.innerHTML=c==='—'?'<span style="color:var(--straw)">Nessuna colonna! La data non è nello schema.</span>':'→ '+esc(c)});
+ el.addEventListener('click',e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f){cur=f;draw()}if(e.target.dataset.a==='go'){const p=$('.fsql',el);p.style.display='block';p.innerHTML=hl(F[cur].sql)}});draw()};
+
+/* ---------- dichiarativo ---------- */
+W.declarative=el=>{el.innerHTML=`<div class="row" style="height:100%"><div class="col"><h3>Imperativo: spieghi <i>come</i></h3><pre class="code" data-nohl style="background:#4a3a32;font-size:15px">risultato = lista vuota
+per ogni riga in produceddessert:
+    se riga.price > 25:
+        aggiungi (riga.cakecode, riga.price)
+ordina risultato per price, decrescente
+mostra risultato</pre><p class="small muted" style="margin-top:8px">Così si programma in Python, Java, C…</p></div>
+ <div class="col"><h3>Dichiarativo: dici <i>cosa</i></h3><pre class="code sqlh" style="font-size:17px">SELECT cakecode, price
+FROM produceddessert
+WHERE price > 25
+ORDER BY price DESC;</pre><div class="card p f" style="margin-top:14px;font-size:18px">Il DBMS sceglie da solo la strada migliore (indici, ordine delle operazioni): è il lavoro dell'<b>ottimizzatore</b>.</div><div class="card b f" style="margin-top:10px;font-size:18px">Al banco chiedi «una torta al cioccolato», non spieghi al pasticcere in che ordine aprire i cassetti.</div></div></div>`};
+
+/* ---------- famiglie ---------- */
+W.families=el=>{const F=[['DDL','Data Definition Language','Crea, modifica ed elimina le strutture.','CREATE · ALTER · DROP',`ALTER TABLE produceddessert
+ADD COLUMN orderdate DATE;  -- la data che mancava!`],
+ ['DML','Data Manipulation Language','Interroga e modifica i dati dentro le tabelle.','SELECT · INSERT · UPDATE · DELETE',`SELECT recipename, price
+FROM produceddessert
+WHERE price > 30;`],
+ ['DCL','Data Control Language','Decide chi può fare cosa: accessi e sicurezza.','GRANT · REVOKE',`GRANT SELECT ON produceddessert TO laboratorio;
+REVOKE DELETE ON customer FROM stagista;`],
+ ['TCL','Transaction Control Language','Raggruppa più modifiche: o vanno tutte a buon fine, o nessuna.','BEGIN · COMMIT · ROLLBACK',`BEGIN;
+INSERT INTO produceddessert VALUES ('Cake007', NULL, 30, 2, 'Lemon Pie');
+INSERT INTO lotusage VALUES ('Cake007', 'IngrLot4');
+COMMIT;  -- oppure ROLLBACK per annullare tutto`]];let cur=0;
+ const draw=()=>{el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${F.map((f,i)=>`<button data-i="${i}" class="card" style="border:2px solid ${i===cur?'var(--cocoa)':'transparent'};text-align:left;background:${i===cur?'#fff':''}"><div style="font:800 34px var(--hf);color:${['var(--sky)','var(--straw)','var(--pist)','var(--cocoa2)'][i]}">${f[0]}</div><div class="small muted">${f[1]}</div><div class="mono" style="font-size:13px;margin-top:6px">${f[3]}</div></button>`).join('')}</div>
+ <p style="font-size:21px;margin:20px 0 10px"><b>${F[cur][0]}</b>: ${F[cur][2]}</p><pre class="code" style="font-size:17px">${hl(F[cur][4])}</pre>`};
+ el.addEventListener('click',e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i!==undefined){cur=+i;draw()}});draw()};
+
+/* ---------- anatomia ---------- */
+W.anatomy=el=>{const T=DATA.customer;const terms=[['tab','Tabella (relazione)','L\'insieme di righe e colonne: qui <code>customer</code>.'],['hd','Intestazione','I nomi delle colonne: lo schema della tabella.'],['col','Colonna (attributo)','Un nome e un tipo: tutti i valori sono omogenei.'],['row','Riga (tupla, record)','Un cliente. L\'ordine delle righe non è garantito.'],['pk','Chiave primaria','Identifica ogni riga in modo univoco: mai due uguali, mai NULL.'],['cell','Valore (cella)','L\'incrocio tra una riga e una colonna.']];
+ el.innerHTML=`<div class="col" style="flex:1.35"><div class="atab" style="border-radius:12px;padding:10px;transition:all .3s"><table class="t" style="font-size:15px"><tr>${T.cols.map((c,j)=>`<th data-j="${j}">${c}</th>`).join('')}</tr>${T.rows.map((r,i)=>`<tr data-i="${i}">${r.map((v,j)=>`<td data-j="${j}">${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>
+ <p class="small muted" style="margin-top:10px">5 righe × 5 colonne. Una riga = un cliente, una colonna = una sua caratteristica.</p></div>
+ <div class="col" style="flex:.65">${terms.map(([k,t,d])=>`<div class="card" data-term="${k}" style="padding:10px 14px;margin-bottom:8px;cursor:help;transition:all .2s"><b>${t}</b><div class="small" style="display:none">${d}</div></div>`).join('')}</div>`;
+ const box=$('.atab',el);
+ el.addEventListener('mouseover',e=>{const c=e.target.closest('[data-term]');if(!c)return;const k=c.dataset.term;$$('[data-term]',el).forEach(x=>{x.style.background=x===c?'var(--butter-t)':'';$('div',x).style.display=x===c?'block':'none'});
+  box.style.background=k==='tab'?'var(--butter-t)':'';$$('th,td',box).forEach(x=>{const j=+x.dataset.j,i=x.closest('tr').dataset.i;let on=k==='hd'?x.tagName==='TH':k==='col'?j===1:k==='row'?i==='2':k==='pk'?j===0:k==='cell'?(i==='2'&&j===1):false;x.style.background=on?(k==='pk'?'var(--straw-t)':'var(--butter)'):'';x.style.fontWeight=on?700:''})})};
+
+/* ---------- NUMERIC(p,s) ---------- */
+W.numeric=el=>{el.innerHTML=`<h3>Prova NUMERIC(p, s)</h3><p class="small" style="margin-bottom:6px">Il prezzo è <code>NUMERIC(10,2)</code>: 10 cifre in tutto, 2 dopo la virgola.</p>
+ <div class="slider"><span>Precisione p</span><input type="range" min="2" max="12" value="10" data-n="p"><output></output></div>
+ <div class="slider"><span>Scala s</span><input type="range" min="0" max="4" value="2" data-n="s"><output></output></div>
+ <div class="field" style="grid-template-columns:170px 1fr"><span>Valore inserito</span><input data-n="v" value="30.456" style="font:18px var(--mf);padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;width:100%"></div>
+ <div class="nres" style="font:800 30px var(--hf);margin-top:12px"></div><div class="nmax small muted"></div>`;
+ const upd=()=>{const p=+$('[data-n=p]',el).value,s=Math.min(+$('[data-n=s]',el).value,p),raw=$('[data-n=v]',el).value.replace(',','.');$$('output',el)[0].textContent=p;$$('output',el)[1].textContent=s;
+  const v=Number(raw),r=$('.nres',el);const max=(10**(p-s)-10**-s);$('.nmax',el).textContent=`Valore massimo: ${max.toLocaleString('it-IT',{minimumFractionDigits:s,maximumFractionDigits:s})}`;
+  if(raw.trim()===''||isNaN(v)){r.style.color='var(--straw)';r.textContent='Non è un numero';return}
+  const rv=Math.round(v*10**s)/10**s;if(Math.abs(rv)>=10**(p-s)){r.style.color='var(--straw)';r.textContent='Errore: valore fuori intervallo'}else{r.style.color='var(--pist)';r.textContent='Salvato come '+rv.toLocaleString('it-IT',{minimumFractionDigits:s,maximumFractionDigits:s})}};
+ el.addEventListener('input',upd);upd()};
+
+/* ---------- DDL annotato ---------- */
+W.ddl=el=>{const L=['CREATE TABLE food.ingredientlot (','    ingrlotcode VARCHAR(255) PRIMARY KEY,','    expirydate  DATE NOT NULL,','    location    VARCHAR(255) NOT NULL,','    ingrname    VARCHAR(255) NOT NULL,','    FOREIGN KEY (ingrname)','        REFERENCES food.ingredient(ingrname)',');'];
+ const N=[[[0],'Schema e nome','<code>food</code> è lo schema (una cartella di tabelle), <code>ingredientlot</code> la tabella.'],[[1],'Chiave primaria','Il codice del lotto identifica ogni riga: niente doppioni.'],[[2,3,4],'NOT NULL','La colonna è obbligatoria: un lotto senza scadenza non si accetta.'],[[5,6],'Chiave esterna','<code>ingrname</code> deve esistere in <code>ingredient</code>: niente lotti di ingredienti sconosciuti.'],[[0,7],'DROP prima di CREATE','Nel file c\'è <code>DROP TABLE IF EXISTS</code>: si riparte da zero ogni volta. Comodo in aula, pericoloso in produzione!']];
+ el.innerHTML=`<div class="col" style="flex:1.15"><div style="background:var(--code-bg);border-radius:12px;padding:14px 0;font:17px/1.75 var(--mf);color:var(--code-ink)">${L.map((l,i)=>`<div data-l="${i}" style="padding:0 18px;white-space:pre;transition:background .2s">${hl(l)}</div>`).join('')}</div></div>
+ <div class="col" style="flex:.85">${N.map(([ls,t,d],i)=>`<div class="card" data-nl="${ls.join(',')}" style="padding:10px 14px;margin-bottom:8px;cursor:help"><b>${t}</b><div class="small">${d}</div></div>`).join('')}</div>`;
+ el.addEventListener('mouseover',e=>{const c=e.target.closest('[data-nl]');if(!c)return;const ls=c.dataset.nl.split(',');$$('[data-nl]',el).forEach(x=>x.style.background=x===c?'var(--butter-t)':'');$$('[data-l]',el).forEach(x=>x.style.background=ls.includes(x.dataset.l)?'#f1bf4740':'')})};
+
+/* ---------- clausole ---------- */
+W.clauses=el=>{const C=[['SELECT','quali colonne','obbligatoria','var(--straw)'],['FROM','da quale tabella','obbligatoria','var(--straw)'],['WHERE','quali righe tenere','facoltativa','var(--pist)'],['ORDER BY','in che ordine','facoltativa','var(--pist)'],['LIMIT','quante righe al massimo','facoltativa','var(--pist)']];
+ el.innerHTML=C.map(([k,d,o,c],i)=>`<div class="f" style="display:flex;align-items:center;gap:14px;margin-bottom:10px"><div style="width:150px;background:${c};color:#fff;font:800 22px var(--mf);padding:12px 14px;border-radius:10px">${k}</div><div><div style="font-size:20px">${d}</div><div class="small muted">${o}</div></div></div>`).join('')+`<p class="small muted f" style="margin-top:8px">Le clausole vanno scritte in questo ordine. Il punto e virgola chiude la query.</p>`};
+
+/* ---------- logica ---------- */
+W.logic=el=>{let A=true,B=false;
+ const draw=()=>{const row=(n,v)=>`<tr><td>${n}</td><td style="text-align:right;font-weight:800;color:${v?'var(--pist)':'var(--straw)'}">${v?'VERO':'FALSO'}</td></tr>`;
+  el.innerHTML=`<h3>AND, OR, NOT</h3><p class="small" style="margin-bottom:8px">Clicca le condizioni per cambiarle.</p>
+  <button class="choice" data-t="A" style="font-size:17px;padding:8px 12px"><b>A</b> · <code>price &gt; 25</code> → <b style="color:${A?'var(--pist)':'var(--straw)'}">${A?'VERO':'FALSO'}</b></button>
+  <button class="choice" data-t="B" style="font-size:17px;padding:8px 12px"><b>B</b> · <code>recipename = 'Lemon Pie'</code> → <b style="color:${B?'var(--pist)':'var(--straw)'}">${B?'VERO':'FALSO'}</b></button>
+  <table class="t" style="font-size:18px;margin-top:8px">${row('A AND B',A&&B)}${row('A OR B',A||B)}${row('NOT A',!A)}</table>
+  <p class="small muted" style="margin-top:8px">AND: servono entrambe. OR: ne basta una. Usate le parentesi quando li mescolate.</p>`};
+ el.addEventListener('click',e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t==='A')A=!A;if(t==='B')B=!B;if(t)draw()});draw()};
+
+/* ---------- ordine di esecuzione ---------- */
+W.order=el=>{const P=DATA.produceddessert;const ci=c=>P.cols.indexOf(c);
+ const W1=P.rows.filter(r=>r[ci('price')]>20);const G={};W1.forEach(r=>(G[r[ci('recipename')]]??=[]).push(r));
+ const groups=Object.entries(G).map(([k,v])=>[k,v.length]);const hav=groups.filter(g=>g[1]>=2);const ord=[...hav].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ const mk=(cols,rows)=>tableHTML({cols,rows});
+ const S=[['FROM produceddessert','Prendo tutte le righe della tabella.',mk(['cakecode','price','recipename'],P.rows.map(r=>[r[0],r[2],r[4]]))],
+  ['WHERE price > 20','Scarto le righe che non rispettano la condizione: via il cupcake da 12 €.',mk(['cakecode','price','recipename'],W1.map(r=>[r[0],r[2],r[4]]))],
+  ['GROUP BY recipename','Formo i gruppi: uno per ricetta.',mk(['recipename','righe nel gruppo'],groups)],
+  ['HAVING COUNT(*) >= 2','Scarto i gruppi troppo piccoli.',mk(['recipename','COUNT(*)'],hav)],
+  ['SELECT recipename, COUNT(*) AS n','Solo ora scelgo le colonne e do i nomi (alias).',mk(['recipename','n'],hav)],
+  ['ORDER BY n DESC, recipename','Ordino. A parità di n, decide il nome.',mk(['recipename','n'],ord)],
+  ['LIMIT 1','Tengo la prima riga.',mk(['recipename','n'],ord.slice(0,1))]];
+ const written=['SELECT recipename, COUNT(*) AS n','FROM produceddessert','WHERE price > 20','GROUP BY recipename','HAVING COUNT(*) >= 2','ORDER BY n DESC, recipename','LIMIT 1'];
+ let k=-1;
+ el.innerHTML=`<div class="row"><div class="col" style="flex:.9"><div class="small muted" style="margin-bottom:6px">Come la scriviamo</div><div class="wr" style="background:var(--code-bg);border-radius:12px;padding:12px 0;font:16px/1.9 var(--mf);color:var(--code-ink)">${written.map(w=>`<div data-w="${w}" style="padding:0 16px;transition:background .25s">${hl(w)}</div>`).join('')}</div>
+ <div class="bar" style="margin-top:12px"><button class="btn go" data-a="n">Esegui passo ▶</button><button class="btn" data-a="r">Ricomincia</button></div></div>
+ <div class="col" style="flex:1.1"><div class="small muted" style="margin-bottom:6px">Come la esegue il DBMS</div><div class="steps" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${S.map((s,i)=>`<span class="pill c" data-s="${i}" style="opacity:.25;transition:all .3s">${i+1}. ${s[0].split(' ')[0]}${s[0].startsWith('GROUP')||s[0].startsWith('ORDER')?' BY':''}</span>`).join('')}</div><div class="sexp" style="font-size:18px;min-height:30px"></div><div class="stab" style="margin-top:8px"></div></div></div>`;
+ const go=()=>{$$('[data-s]',el).forEach((p,i)=>{p.style.opacity=i<=k?1:.25;p.style.background=i===k?'var(--straw)':''});
+  $$('[data-w]',el).forEach(d=>d.style.background=k>=0&&d.dataset.w===S[k][0]?'#f1bf4755':'');
+  $('.sexp',el).innerHTML=k<0?'<span class="muted">Premi «Esegui passo».</span>':`<b>${k+1}. ${esc(S[k][0])}</b><br>${S[k][1]}`;$('.stab',el).innerHTML=k<0?'':S[k][2]};
+ el.addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='n'&&k<S.length-1)k++;if(a==='r')k=-1;if(a)go()});go()};
+
+/* ---------- GROUP BY animato ---------- */
+W.groupby=el=>{const P=DATA.produceddessert,ci=c=>P.cols.indexOf(c);let by='recipename',phase=0;
+ el.innerHTML=`<div class="bar" style="margin-bottom:12px"><span class="small">Raggruppa per</span><button class="btn sel" data-by="recipename">recipename</button><button class="btn" data-by="customerid">customerid</button><span style="width:20px"></span><button class="btn go" data-a="g">1 · Raggruppa</button><button class="btn ok" data-a="a">2 · Aggrega</button><button class="btn" data-a="r">Ricomincia</button></div>
+ <div class="gb" style="position:relative;flex:1"></div><pre class="code gsql" style="font-size:15px;padding:10px 14px"></pre>`;
+ const box=$('.gb',el),RH=46;
+ const chips=P.rows.map((r,i)=>{const d=document.createElement('div');d.style.cssText=`position:absolute;left:0;top:${i*RH}px;width:330px;height:38px;border-radius:9px;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 12px;font:14px var(--mf);transition:left .8s cubic-bezier(.3,.8,.3,1),top .8s cubic-bezier(.3,.8,.3,1),background .3s`;
+  d.innerHTML=`<b>${r[0]}</b><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${by==='recipename'?r[4]:'cliente '+r[3]}</span><span>${fmt(r[2])} €</span>`;box.appendChild(d);return d});
+ const layout=()=>{const keys=[...new Set(P.rows.map(r=>r[ci(by)]))];const cols=['var(--straw-t)','var(--butter-t)','var(--pist-t)','var(--sky-t)','#efe4f7'];
+  $$('.gbox',box).forEach(b=>b.remove());
+  P.rows.forEach((r,i)=>{const c=chips[i];c.querySelector('span').textContent=by==='recipename'?r[4]:'cliente '+r[3];c.style.background=phase?cols[keys.indexOf(r[ci(by)])%5]:'#fff'});
+  if(!phase){chips.forEach((c,i)=>{c.style.left='0px';c.style.top=i*RH+'px'});$('.gsql',el).innerHTML=hl(`SELECT ${by}, COUNT(*) AS n, SUM(price) AS incasso\nFROM produceddessert\nGROUP BY ${by};`);return}
+  const colW=(box.clientWidth-380)/Math.ceil(keys.length/2)||200;
+  keys.forEach((k,gi)=>{const members=P.rows.map((r,i)=>[r,i]).filter(([r])=>r[ci(by)]===k);const gx=380+(gi%Math.ceil(keys.length/2))*colW,gy=gi<Math.ceil(keys.length/2)?0:182;
+   const g=document.createElement('div');g.className='gbox';g.style.cssText=`position:absolute;left:${gx}px;top:${gy}px;width:${colW-14}px;min-height:${members.length*RH+40}px;border:2px dashed var(--cocoa2);border-radius:12px;padding:6px 10px;font:700 14px var(--hf);animation:in .5s`;
+   const tot=members.reduce((s,[r])=>s+r[2],0);
+   g.innerHTML=`<div>${by==='recipename'?k:'cliente '+k}</div><div class="agg" style="position:absolute;bottom:-30px;left:0;right:0;text-align:center;font:700 15px var(--mf);color:var(--straw);opacity:${phase>1?1:0};transition:opacity .4s">n = ${members.length} · ${fmt(tot)} €</div>`;box.appendChild(g);
+   members.forEach(([r,i],m)=>{const c=chips[i];c.style.left=gx+8+'px';c.style.top=gy+28+m*RH+'px';c.style.width=colW-30+'px'})});
+  chips.forEach(c=>c.style.zIndex=2)};
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-by]');if(b){by=b.dataset.by;$$('[data-by]',el).forEach(x=>x.classList.toggle('sel',x===b));phase=0;chips.forEach(c=>c.style.width='330px');layout()}
+  const a=e.target.dataset.a;if(a==='g')phase=1;if(a==='a')phase=2;if(a==='r'){phase=0;chips.forEach(c=>c.style.width='330px')}if(a)layout()});
+ requestAnimationFrame(layout);el._relayout=layout};
+
+/* ---------- aggregazioni ---------- */
+W.agg=el=>{const P=DATA.produceddessert,pr=P.rows.map(r=>r[2]),srt=[...pr].sort((a,b)=>a-b),med=(srt[2]+srt[3])/2;
+ const F=[['COUNT(*)',pr.length,'quante righe',[]],['COUNT(DISTINCT recipename)',new Set(P.rows.map(r=>r[4])).size,'quanti valori diversi (le 4 ricette)',[]],['SUM(price)',pr.reduce((a,b)=>a+b,0),'la somma',[]],['AVG(price)',pr.reduce((a,b)=>a+b,0)/pr.length,'la media',[]],['MIN(price)',Math.min(...pr),'il più piccolo',[Math.min(...pr)]],['MAX(price)',Math.max(...pr),'il più grande',[Math.max(...pr)]],['mediana',med,'il valore centrale (PostgreSQL: percentile_cont(0.5) WITHIN GROUP (ORDER BY price))',[srt[2],srt[3]]]];
+ let cur=2;const mx=Math.max(...pr);
+ const draw=()=>{const f=F[cur];el.innerHTML=`<div class="bar" style="margin-bottom:16px">${F.map((x,i)=>`<button class="btn ${i===cur?'sel':''}" data-i="${i}" style="font-family:var(--mf);font-size:14px">${x[0]}</button>`).join('')}</div>
+  <div class="row"><div class="col" style="flex:1.2">${P.rows.map(r=>`<div style="display:grid;grid-template-columns:90px 1fr 70px;gap:10px;align-items:center;margin:5px 0;font:15px var(--mf)"><span>${r[0]}</span><div style="height:26px;border-radius:6px;background:${f[3].includes(r[2])?'var(--straw)':cur===6||cur>=4?'#e7ddd6':'var(--butter)'};width:${r[2]/mx*100}%;transition:all .4s"></div><span style="text-align:right">${fmt(r[2])} €</span></div>`).join('')}
+  ${cur===6?`<p class="small muted" style="margin-top:8px">In ordine: ${srt.map(fmt).join(' · ')} → media dei due centrali</p>`:''}</div>
+  <div class="col" style="flex:.8;justify-content:center"><div class="card b" style="text-align:center;padding:28px"><div class="mono" style="font-size:18px">${f[0]}</div><div class="big" style="color:var(--straw);margin:10px 0;animation:in .4s">${fmt(f[1])}${cur>=2?' €':''}</div><div class="small">${f[2]}</div></div></div></div>`};
+ el.addEventListener('click',e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i!==undefined){cur=+i;draw()}});draw()};
+
+/* ---------- WHERE vs HAVING ---------- */
+W.having=el=>{const P=DATA.produceddessert;const chip=(t,c,x)=>`<div style="font:14px var(--mf);background:${c};border-radius:8px;padding:5px 10px;margin:4px 0;${x?'text-decoration:line-through;opacity:.45':''}">${t}</div>`;
+ el.innerHTML=`<div class="grid3" style="gap:12px">
+ <div class="f"><div class="small muted"><b>1. WHERE</b> price &gt; 20</div>${P.rows.map(r=>chip(`${r[0]} · ${fmt(r[2])} €`,'var(--tint)',r[2]<=20)).join('')}</div>
+ <div class="f"><div class="small muted"><b>2. GROUP BY</b></div>${chip('Chocolate Cake · 2','var(--butter-t)')}${chip('Strawberry Tart · 2','var(--butter-t)')}${chip('Lemon Pie · 1','var(--butter-t)')}</div>
+ <div class="f"><div class="small muted"><b>3. HAVING</b> COUNT(*) &gt;= 2</div>${chip('Chocolate Cake · 2','var(--pist-t)')}${chip('Strawberry Tart · 2','var(--pist-t)')}${chip('Lemon Pie · 1','var(--pist-t)',1)}</div></div>`};
+
+/* ---------- JOIN: corrispondenze ---------- */
+W.joinmatch=el=>{const P=DATA.produceddessert,C=DATA.customer;
+ el.innerHTML=`<div class="row"><div class="col" style="flex:1.35"><svg class="jm" viewBox="0 0 760 330" style="width:100%;height:100%"></svg></div><div class="col" style="flex:.65"><button class="btn go" data-a="j" style="align-self:flex-start">Esegui il JOIN</button><pre class="code" style="font-size:13.5px;margin:10px 0">${hl('SELECT pd.cakecode, c.surname\nFROM produceddessert pd\nJOIN customer c\n  ON pd.customerid = c.customerid;')}</pre><div class="jres"></div></div></div>`;
+ const svg=$('.jm',el),RH=44;let s=`<text x="10" y="22" font-family="Archivo" font-weight="800" font-size="17">produceddessert</text><text x="470" y="22" font-family="Archivo" font-weight="800" font-size="17">customer</text>`;
+ P.rows.forEach((r,i)=>{const y=40+i*RH;s+=`<rect x="10" y="${y}" width="240" height="36" rx="7" fill="#f5f0ec"/><text x="22" y="${y+24}" font-family="JetBrains Mono" font-size="15">${r[0]}</text><rect x="150" y="${y+4}" width="90" height="28" rx="6" fill="#e5f0f8"/><text x="195" y="${y+23}" text-anchor="middle" font-family="JetBrains Mono" font-size="14" fill="#2f6f9f">id ${r[3]}</text>`});
+ C.rows.forEach((r,i)=>{const y=40+i*RH;s+=`<rect x="470" y="${y}" width="280" height="36" rx="7" fill="#f5f0ec"/><rect x="476" y="${y+4}" width="70" height="28" rx="6" fill="#fbe8eb"/><text x="511" y="${y+23}" text-anchor="middle" font-family="JetBrains Mono" font-size="14" fill="#d4334a">${r[0]}</text><text x="560" y="${y+24}" font-family="JetBrains Mono" font-size="15">${r[1]} ${r[2]}</text>`});
+ P.rows.forEach((r,i)=>{const j=C.rows.findIndex(c=>c[0]===r[3]);const y1=40+i*RH+18,y2=40+j*RH+18;s+=`<path class="jl" d="M240 ${y1} C350 ${y1}, 370 ${y2}, 476 ${y2}" fill="none" stroke="#2f6f9f" stroke-width="2.5" stroke-dasharray="400" stroke-dashoffset="400" style="transition:stroke-dashoffset .9s ${i*.15}s"/>`});
+ svg.innerHTML=s;
+ el.addEventListener('click',e=>{if(e.target.dataset.a!=='j')return;$$('.jl',svg).forEach(p=>p.style.strokeDashoffset=0);setTimeout(()=>{$('.jres',el).innerHTML=tableHTML({cols:['cakecode','surname'],rows:P.rows.map(r=>[r[0],C.rows.find(c=>c[0]===r[3])[1]])})},1100)})};
+
+/* ---------- 4 JOIN ---------- */
+W.joins=el=>{const T1=[['A',1],['B',2],['C',3]],T2=[['A',10],['C',50],['D',70]];let cur='INNER';
+ const D={INNER:['Solo le righe con una corrispondenza in entrambe le tabelle.',[[0,0],[2,1]]],LEFT:['Tutte le righe della tabella di sinistra; dove manca la corrispondenza a destra, NULL.',[[0,0],[2,1],[1,null]]],RIGHT:['Tutte le righe della tabella di destra; dove manca la corrispondenza a sinistra, NULL.',[[0,0],[2,1],[null,2]]],FULL:['Tutte le righe di entrambe: le comuni più quelle senza corrispondenza, da una parte e dall\'altra.',[[0,0],[2,1],[1,null],[null,2]]]};
+ const venn=t=>{const L=t==='LEFT'||t==='FULL',R=t==='RIGHT'||t==='FULL';return`<svg viewBox="0 0 300 180" style="width:100%;max-width:330px"><defs><clipPath id="cl"><circle cx="115" cy="90" r="75"/></clipPath></defs>
+  <circle cx="115" cy="90" r="75" fill="${L?'#d4334a':'#f5f0ec'}" stroke="#22160f" stroke-width="2"/><circle cx="185" cy="90" r="75" fill="${R?'#d4334a':'#f5f0ec'}" stroke="#22160f" stroke-width="2"/>
+  <circle cx="185" cy="90" r="75" fill="#d4334a" clip-path="url(#cl)"/><circle cx="115" cy="90" r="75" fill="none" stroke="#22160f" stroke-width="2"/><circle cx="185" cy="90" r="75" fill="none" stroke="#22160f" stroke-width="2"/>
+  <text x="70" y="96" font-family="Archivo" font-weight="800" font-size="20" fill="${L?'#fff':'#22160f'}">T1</text><text x="208" y="96" font-family="Archivo" font-weight="800" font-size="20" fill="${R?'#fff':'#22160f'}">T2</text></svg>`};
+ const small=(n,cols,rows,hi)=>`<div><div class="small" style="font-weight:700">${n}</div>${tableHTML({cols,rows})}</div>`;
+ const draw=()=>{const[d,rows]=D[cur];el.innerHTML=`<div class="bar" style="margin-bottom:14px">${Object.keys(D).map(k=>`<button class="btn ${k===cur?'sel':''}" data-j="${k}" style="font-family:var(--mf)">${k} JOIN</button>`).join('')}</div>
+  <div class="row"><div class="col jt" style="flex:.55;gap:10px">${small('T1',['C1','C2'],T1)}${small('T2',['C3','C4'],T2)}</div><div class="col" style="flex:.8;align-items:center">${venn(cur)}<p style="font-size:18px;margin-top:10px">${d}</p></div>
+  <div class="col" style="flex:1"><pre class="code" style="font-size:15px">${hl(`SELECT *\nFROM T1 ${cur} JOIN T2\n  ON T1.C1 = T2.C3;`)}</pre><div style="margin-top:12px">${tableHTML({cols:['C1','C2','C3','C4'],rows:rows.map(([a,b])=>[...(a===null?[null,null]:T1[a]),...(b===null?[null,null]:T2[b])])})}</div></div></div>`;
+  $$('table',el)[2]?.querySelectorAll('tr').forEach((tr,i)=>{if(i)tr.style.animation=`in .4s ${i*.12}s both`})};
+ el.addEventListener('click',e=>{const j=e.target.closest('[data-j]')?.dataset.j;if(j){cur=j;draw()}});draw()};
+
+/* ---------- catena ---------- */
+W.chain=el=>{const T=[['customer','c',''],['produceddessert','pd','customerid'],['lotusage','lu','cakecode'],['ingredientlot','il','ingrlotcode'],['ingredient','i','ingrname']];
+ const sql=['SELECT c.surname, il.ingrlotcode, i.storagetemperature','FROM customer c','JOIN produceddessert pd ON pd.customerid = c.customerid','JOIN lotusage lu        ON lu.cakecode   = pd.cakecode','JOIN ingredientlot il   ON il.ingrlotcode = lu.ingrlotcode','JOIN ingredient i      ON i.ingrname     = il.ingrname;'];
+ el.innerHTML=`<div style="display:flex;align-items:center;margin:6px 0 22px">${T.map(([t,a,k],i)=>`${i?`<div class="f" style="flex:none;width:96px;text-align:center;font:12px var(--mf);color:var(--sky)">${k}<svg width="96" height="16"><path d="M4 8h82m-7-6 7 6-7 6" stroke="#2f6f9f" stroke-width="2.5" fill="none"/></svg></div>`:''}<div class="card ${i?'f':''}" style="flex:1;text-align:center;padding:14px 6px"><div style="font:800 15px var(--hf);overflow-wrap:anywhere">${t}</div><div class="mono small muted">${a}</div></div>`).join('')}</div>
+ <div style="background:var(--code-bg);border-radius:12px;padding:14px 0;font:16px/1.8 var(--mf);color:var(--code-ink)">${sql.map((l,i)=>`<div class="${i>1?'f':''}" style="padding:0 18px;white-space:pre">${hl(l)}</div>`).join('')}</div>
+ <p class="small muted" style="margin-top:10px">Ogni JOIN usa una chiave esterna. È la stessa catena della rintracciabilità vista nel capitolo 1.</p>`;
+ // abbina le frecce e le righe SQL nello stesso passo
+ const arrows=$$(':scope > div:first-child > .f',el),lines=$$('div[style*="code-bg"] .f',el);
+ const pairs=[];arrows.forEach((a,i)=>{if(i%2===0){a.dataset.pair=i/2}});
+ lines.forEach((l,i)=>{l.classList.remove('f');l.style.transition='opacity .35s';l.style.opacity=0;l.dataset.step=i});
+ el.closest('.slide')._onfrag=()=>{const n=$$('.f.on',el).length;lines.forEach((l,i)=>l.style.opacity=i<n/2?1:0)}};
+
+/* ---------- sfide ---------- */
+W.challenges=el=>{el.innerHTML=`<div class="exercise" data-ex="c1,c2,c3,c4,c5,c6,c7,c8,c9" data-side="1"></div>`;makeExercise($('.exercise',el))};
+
+/* ---------- storia ---------- */
+W.story=el=>{const S=[['Sfida 7','Il lotto <b>IngrLot3</b> di fragole va tenuto a 4 °C ma si trova in <b>Warehouse C</b>.','var(--straw-t)'],['lotusage','Quel lotto è finito in <b>Cake002</b> e <b>Cake006</b>.','var(--butter-t)'],['Sfida 8','Clienti da chiamare: <b>Jane Doe</b> e <b>Robert Black</b>.','var(--sky-t)'],['Decisione','Richiamo dei dolci, spostamento del lotto, revisione della procedura e del modello dati.','var(--pist-t)']];
+ el.innerHTML=`<div style="display:flex;gap:10px;margin-bottom:14px">${S.map(([t,d,c],i)=>`<div class="card f" style="flex:1;background:${c};padding:14px"><span class="pill c">${t}</span><p style="font-size:17px;margin:8px 0 0">${d}</p></div>`).join('')}</div>
+ <div style="flex:1;display:flex;min-height:0"><div class="pg" data-compact="1" data-start="WITH lotti_a_rischio AS (&#10;  SELECT il.ingrlotcode&#10;  FROM ingredientlot il&#10;  JOIN ingredient i ON i.ingrname = il.ingrname&#10;  WHERE i.storagetemperature &lt; 10 AND il.location NOT LIKE 'Fridge%'&#10;)&#10;SELECT DISTINCT c.name, c.surname, c.phonenumber, lu.ingrlotcode&#10;FROM lotti_a_rischio r&#10;JOIN lotusage lu        ON lu.ingrlotcode = r.ingrlotcode&#10;JOIN produceddessert pd ON pd.cakecode = lu.cakecode&#10;JOIN customer c         ON c.customerid = pd.customerid;"></div></div>`;};
+
+/* ---------- neurone ---------- */
+W.neuron=el=>{const S=[['x1','Umidità del suolo','%',0,100,30,1],['x2','Temperatura','°C',0,40,28,1],['x3','Pioggia prevista','mm',0,30,0,1],['w1','peso w1','',-8,8,-6,.5],['w2','peso w2','',-8,8,4,.5],['w3','peso w3','',-8,8,-5,.5],['b','bias b','',-6,6,2,.5]];
+ el.innerHTML=`<div class="col" style="flex:.95"><div class="small muted" style="margin-bottom:2px">Ingressi (normalizzati tra 0 e 1)</div>${S.slice(0,3).map(s=>`<div class="slider"><span>${s[1]}</span><input type="range" min="${s[3]}" max="${s[4]}" step="${s[6]}" value="${s[5]}" data-k="${s[0]}"><output></output></div>`).join('')}
+ <div class="small muted" style="margin:10px 0 2px">Pesi: li impara la rete durante l'addestramento</div>${S.slice(3).map(s=>`<div class="slider"><span>${s[1]}</span><input type="range" min="${s[3]}" max="${s[4]}" step="${s[6]}" value="${s[5]}" data-k="${s[0]}"><output></output></div>`).join('')}</div>
+ <div class="col" style="flex:1.05"><svg class="nsvg" viewBox="0 0 520 330" style="width:100%"></svg><div class="nout" style="font-size:19px"></div></div>`;
+ const upd=()=>{const v={};$$('input',el).forEach(i=>{v[i.dataset.k]=+i.value;const s=S.find(s=>s[0]===i.dataset.k);i.nextElementSibling.textContent=i.value+(s[2]?' '+s[2]:'')});
+  const x=[v.x1/100,v.x2/40,v.x3/30],w=[v.w1,v.w2,v.w3],z=x.reduce((a,xi,i)=>a+xi*w[i],0)+v.b,y=1/(1+Math.exp(-z));
+  let s='';const ys=[60,150,240],labs=['x1','x2','x3'];
+  ys.forEach((yy,i)=>{const c=w[i]>=0?'#5a8a33':'#d4334a';s+=`<line x1="70" y1="${yy}" x2="250" y2="150" stroke="${c}" stroke-width="${1+Math.abs(w[i])*1.3}" opacity=".85"/><circle cx="50" cy="${yy}" r="24" fill="#f5f0ec" stroke="#22160f" stroke-width="2"/><text x="50" y="${yy+5}" text-anchor="middle" font-family="JetBrains Mono" font-size="14">${x[i].toFixed(2)}</text><text x="150" y="${(yy+150)/2-8}" text-anchor="middle" font-family="JetBrains Mono" font-size="13" fill="${c}">w=${w[i]}</text>`});
+  s+=`<circle cx="285" cy="150" r="44" fill="#fdf3d8" stroke="#22160f" stroke-width="2.5"/><text x="285" y="145" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="20">Σ → f</text><text x="285" y="168" text-anchor="middle" font-family="JetBrains Mono" font-size="12">z=${z.toFixed(2)}</text><line x1="329" y1="150" x2="380" y2="150" stroke="#22160f" stroke-width="3"/>`;
+  // curva sigmoide
+  let path='';for(let t=-6;t<=6;t+=.25){const px=390+(t+6)*10,py=290-100/(1+Math.exp(-t));path+=(t===-6?'M':'L')+px+' '+py}
+  const zc=Math.max(-6,Math.min(6,z));s+=`<rect x="385" y="180" width="130" height="120" rx="8" fill="#fff" stroke="#e7ddd6"/><path d="${path}" fill="none" stroke="#2f6f9f" stroke-width="2.5"/><circle cx="${390+(zc+6)*10}" cy="${290-100*y}" r="6" fill="#d4334a"/><text x="450" y="200" text-anchor="middle" font-size="12" fill="#6f6058">sigmoide</text>
+  <circle cx="450" cy="110" r="36" fill="${y>.5?'#5a8a33':'#b9aaa0'}"/><text x="450" y="116" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="800" font-size="20">${y.toFixed(2)}</text>`;
+  $('.nsvg',el).innerHTML=s;$('.nout',el).innerHTML=`y = f(w1·x1 + w2·x2 + w3·x3 + b) = <b>${y.toFixed(2)}</b> → <b style="color:${y>.5?'var(--pist)':'var(--muted)'}">${y>.5?'Irriga!':'Non irrigare'}</b>`};
+ el.addEventListener('input',upd);upd()};
+
+/* ---------- discesa del gradiente ---------- */
+W.descent=el=>{let w=-3.5,steps=0,timer=null;const L=w=>(w-2)**2/2+.4,G=w=>w-2;const trail=[];
+ el.innerHTML=`<svg class="dsvg" viewBox="0 0 520 300" style="width:100%"></svg>
+ <div class="slider"><span>Learning rate</span><input type="range" min="0.05" max="2.2" step="0.05" value="0.3"><output></output></div>
+ <div class="bar"><button class="btn go" data-a="s">Un passo</button><button class="btn" data-a="auto">Avvia / ferma</button><button class="btn" data-a="r">Ricomincia</button><span class="dinfo mono small"></span></div>`;
+ const X=w=>260+w*40,Y=l=>270-l*16;
+ const draw=()=>{let p='';for(let t=-6;t<=6;t+=.1){const l=L(t);if(Y(l)<-20)continue;p+=(p?'L':'M')+X(t).toFixed(1)+' '+Y(l).toFixed(1)}
+  const ww=Math.max(-6.4,Math.min(6.4,w)),lw=L(ww);
+  $('.dsvg',el).innerHTML=`<line x1="0" y1="270" x2="520" y2="270" stroke="#e7ddd6"/><text x="10" y="290" font-size="13" fill="#6f6058">peso w →</text><text x="10" y="18" font-size="13" fill="#6f6058">errore (loss)</text><path d="${p}" fill="none" stroke="#2f6f9f" stroke-width="3"/><circle cx="${X(2)}" cy="${Y(L(2))}" r="5" fill="#5a8a33"/><text x="${X(2)}" y="${Y(L(2))+22}" text-anchor="middle" font-size="12" fill="#5a8a33">minimo</text>
+  ${trail.map(([a,b],i)=>`<circle cx="${X(a)}" cy="${Math.max(6,Y(L(a)))}" r="4" fill="#d4334a" opacity="${.2+.8*i/trail.length}"/>`).join('')}<circle cx="${X(ww)}" cy="${Math.max(10,Y(lw))}" r="11" fill="#d4334a" stroke="#fff" stroke-width="3"/>`;
+  $('.dinfo',el).textContent=`passi: ${steps} · w = ${w.toFixed(2)} · errore = ${Math.abs(w)>50?'∞':L(w).toFixed(3)}${Math.abs(w)>8?' · diverge!':''}`;$('output',el).textContent=$('input',el).value};
+ const step=()=>{trail.push([w]);if(trail.length>30)trail.shift();w-=(+$('input',el).value)*G(w);steps++;draw();if(Math.abs(w)>1e3&&timer){clearInterval(timer);timer=null}};
+ el.addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='s')step();if(a==='auto'){if(timer){clearInterval(timer);timer=null}else timer=setInterval(step,350)}if(a==='r'){w=-3.5;steps=0;trail.length=0;draw()}});
+ el.addEventListener('input',draw);draw()};
+
+/* ---------- prossima parola ---------- */
+W.nextword=el=>{const V=['IO','MANGIO','BEVO','AMO','LA','PIZZA','IL','CAFFÈ','OGGI','<FINE>'];
+ const P={'':{IO:.55,OGGI:.35},OGGI:{IO:.7,MANGIO:.1,BEVO:.1},IO:{AMO:.45,MANGIO:.3,BEVO:.2},AMO:{LA:.45,IL:.4},MANGIO:{LA:.8,IL:.08},BEVO:{IL:.85},LA:{PIZZA:.9},IL:{'CAFFÈ':.9},PIZZA:{'<FINE>':.5,OGGI:.3},'CAFFÈ':{'<FINE>':.5,OGGI:.3}};
+ let words=[],T=1;const probs=()=>{const last=words[words.length-1]||'';const base=V.map(v=>(P[last]?.[v]||0)+.008);const lg=base.map(p=>Math.log(p)/T),m=Math.max(...lg),ex=lg.map(l=>Math.exp(l-m)),s=ex.reduce((a,b)=>a+b,0);return ex.map(e=>e/s)};
+ el.innerHTML=`<div class="col" style="flex:.9;padding-right:30px"><div class="small muted">Contesto (ultime 2 parole)</div><div class="ctx" style="display:flex;gap:8px;margin:6px 0 16px"></div>
+ <div class="small muted">Testo generato</div><div class="gen" style="font:800 30px/1.3 var(--hf);min-height:84px;margin:4px 0 14px"></div>
+ <div class="slider"><span>Temperatura</span><input type="range" min="0.2" max="3" step="0.1" value="1"><output></output></div>
+ <div class="bar" style="margin-top:8px"><button class="btn go" data-a="g">Genera parola</button><button class="btn" data-a="r">Ricomincia</button></div>
+ <p class="small muted" style="margin-top:12px">Temperatura bassa: sceglie quasi sempre la più probabile. Alta: osa di più, e a volte sbaglia.</p></div>
+ <div class="col" style="flex:1.1"><div class="small muted" style="margin-bottom:6px">Uscita: probabilità della prossima parola</div><div class="bars"></div></div>`;
+ const draw=(pick)=>{const p=probs();$('.ctx',el).innerHTML=[0,1].map(i=>{const w=words[words.length-2+i];return`<div class="card" style="padding:8px 14px;font:700 18px var(--mf);min-width:110px;text-align:center">${w||'·'}</div>`}).join('');
+  $('.gen',el).innerHTML=words.length?words.map((w,i)=>`<span style="${i===words.length-1?'color:var(--straw)':''}">${w==='<FINE>'?'.':w.toLowerCase()}</span>`).join(' '):'<span class="muted" style="font-weight:400;font-size:20px">(vuoto)</span>';
+  $('.bars',el).innerHTML=V.map((v,i)=>`<div style="display:grid;grid-template-columns:90px 1fr 54px;gap:8px;align-items:center;margin:3px 0;font:14px var(--mf)"><span>${i} ${esc(v)}</span><div style="height:20px;border-radius:5px;background:${v===pick?'var(--straw)':'var(--butter)'};width:${Math.max(.5,p[i]*100)}%;transition:width .4s"></div><span style="text-align:right">${p[i].toFixed(2)}</span></div>`).join('');$('output',el).textContent=T};
+ el.addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='r'){words=[];draw()}if(a==='g'){if(words[words.length-1]==='<FINE>')words=[];const p=probs();let r=Math.random(),i=0;while(i<p.length-1&&(r-=p[i])>0)i++;words.push(V[i]);draw(V[i])}});
+ el.addEventListener('input',e=>{T=+e.target.value;draw()});draw()};
+
+/* ---------- scala ---------- */
+W.scale=el=>{const M=[['Il nostro neurone','4',4,'oggi'],['Rete giocattolo','~50',50,''],['GPT-2 (2019)','1,5 mld',1.5e9,''],['GPT-3 (2020)','175 mld',1.75e11,''],['Llama 3.1 (2024)','405 mld',4.05e11,'']];
+ const lg=v=>Math.log10(v)/Math.log10(4.05e11);
+ el.innerHTML=`<div class="small muted" style="margin-bottom:10px">Numero di parametri (scala logaritmica: ogni tacca vale ×1000)</div>${M.map(([n,l,v],i)=>`<div style="display:grid;grid-template-columns:170px 1fr 90px;gap:12px;align-items:center;margin:12px 0"><span style="font-weight:700;font-size:17px">${n}</span><div style="height:34px;background:var(--tint);border-radius:8px;overflow:hidden"><div class="sb" style="height:100%;width:0;background:${i>1?'var(--straw)':'var(--pist)'};border-radius:8px;transition:width 1.2s cubic-bezier(.2,.7,.2,1) ${i*.15}s" data-w="${Math.max(1.5,lg(v)*100)}"></div></div><span class="mono" style="text-align:right">${l}</span></div>`).join('')}
+ <p class="small muted" style="margin-top:12px">GPT-3 ha 96 blocchi transformer; GPT-2 ne ha 48. Llama 3.1 legge fino a 128 mila token di contesto.</p>`;
+ el.closest('.slide')._onshow=()=>{$$('.sb',el).forEach(b=>b.style.width=0);requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.sb',el).forEach(b=>b.style.width=b.dataset.w+'%')))}};
+
+/* ---------- token ---------- */
+W.tokens=el=>{const VOC=['pasticc','eria','conserv','burro','farin','zucchero','fragol','cioccolat','ingredient','tempera','tura','grad','lott','scad','enza','frig','orifer','agr','aria','zione','mente','ando','endo','are','ere','ire','ato','ata','ati','ano','ono','one','oni','la','il','lo','gli','le','un','una','di','del','della','in','con','per','che','non','si','va','al','sotto','prima','dopo','sempre','tort','rice','ttur','ett','ri','ra','re','ro','ta','to','te','ti','ca','co','ne','na','no','ni','sta'];
+ const COLS=['#fbe8eb','#fdf3d8','#ebf3e2','#e5f0f8','#efe4f7','#f3ece6'];
+ const sub=w=>{const out=[];let i=0;const lw=w.toLowerCase();while(i<w.length){let best='';for(const v of VOC)if(lw.startsWith(v,i)&&v.length>best.length)best=v;if(!best)best=w[i];out.push(w.slice(i,i+best.length));i+=best.length}return out};
+ const tok=(t,m)=>{if(m==='char')return[...t];const parts=t.match(/\s*[\p{L}\p{N}]+|\s*[^\s\p{L}\p{N}]/gu)||[];if(m==='word')return parts;return parts.flatMap(p=>{const sp=p.match(/^\s*/)[0],w=p.slice(sp.length);const s=/[\p{L}]/u.test(w)?sub(w):[w];s[0]=sp+s[0];return s})};
+ const id=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))%50257;return h};let mode='sub';
+ el.innerHTML=`<input class="tin" value="La pasticceria conserva il burro sotto i 6 gradi." style="font:20px var(--bf);padding:10px 14px;border:2px solid var(--line);border-radius:10px;width:100%">
+ <div class="bar" style="margin:12px 0"><button class="btn" data-m="word">Parole</button><button class="btn sel" data-m="sub">Sotto-parole</button><button class="btn" data-m="char">Caratteri</button><span class="tcount mono" style="margin-left:auto"></span></div>
+ <div class="tout card" style="flex:1;background:#fff;border:1.5px solid var(--line);overflow:auto"></div>
+ <p class="small muted" style="margin-top:8px">Tokenizzatore giocattolo con un piccolo vocabolario di pezzi di parola italiani. I modelli veri usano vocabolari appresi di 50-200 mila token. Sotto ogni token, il suo numero (id).</p>`;
+ const draw=()=>{const t=$('.tin',el).value,ts=tok(t,mode);$('.tcount',el).textContent=`${ts.length} token · ${t.trim().split(/\s+/).filter(Boolean).length} parole`;
+  $('.tout',el).innerHTML=ts.map((x,i)=>`<span class="tok" style="background:${COLS[i%6]};animation-delay:${Math.min(i,40)*.02}s;text-align:center">${esc(x).replace(/ /g,'·')}<br><span style="font-size:11px;color:var(--muted)">${id(x)}</span></span>`).join('')};
+ el.addEventListener('input',draw);el.addEventListener('keydown',e=>e.stopPropagation());
+ el.addEventListener('click',e=>{const m=e.target.dataset.m;if(m){mode=m;$$('[data-m]',el).forEach(b=>b.classList.toggle('sel',b.dataset.m===m));draw()}});draw()};
+
+/* ---------- embedding ---------- */
+W.embed=el=>{const P={torta:[.1,.8,'d'],crostata:[.2,.88,'d'],cupcake:[.06,.68,'d'],biscotto:[.2,.72,'d'],burro:[.34,.54,'i'],farina:[.5,.58,'i'],zucchero:[.34,.68,'i'],uova:[.48,.72,'i'],fragola:[.62,.84,'f'],limone:[.76,.78,'f'],mela:[.7,.94,'f'],frumento:[.6,.36,'c'],trattore:[.88,.18,'c'],aratro:[.8,.1,'c'],vigneto:[.86,.32,'c'],uva:[.78,.34,'c'],vino:[.68,.56,'v'],frigorifero:[.2,.26,'t'],temperatura:[.12,.34,'t'],congelatore:[.28,.18,'t']};
+ const C={d:'#d4334a',i:'#c98a10',f:'#e0659a',c:'#5a8a33',t:'#2f6f9f',v:'#7b3f8f'};let sel='burro',ana=false;
+ el.innerHTML=`<div class="col" style="flex:1.35"><svg class="esvg" viewBox="0 0 640 400" style="width:100%;height:100%"></svg></div><div class="col" style="flex:.65"><div class="einfo card" style="font-size:18px"></div>
+ <button class="btn dk" data-a="ana" style="margin-top:14px;align-self:flex-start">Analogia: frumento → farina, uva → ?</button><div class="eana" style="font-size:17px;margin-top:10px"></div>
+ <p class="small muted" style="margin-top:auto">Posizioni disegnate a mano per spiegare l'idea: i veri embedding hanno centinaia di dimensioni.</p></div>`;
+ const X=v=>30+v*580,Y=v=>380-v*360,d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const draw=()=>{const p=P[sel];const nn=Object.entries(P).filter(([k])=>k!==sel).sort((a,b)=>d(a[1],p)-d(b[1],p)).slice(0,3);let s='';
+  nn.forEach(([k,q])=>s+=`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="#22160f" stroke-width="1.5" stroke-dasharray="4 4"/>`);
+  if(ana){const f=P.frumento,fa=P.farina,u=P.uva,t=[u[0]+fa[0]-f[0],u[1]+fa[1]-f[1]];const ar=(a,b,c)=>`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="${c}" stroke-width="3" marker-end="url(#ah)"/>`;s+=ar(f,fa,'#c98a10')+ar(u,t,'#7b3f8f')+`<circle cx="${X(t[0])}" cy="${Y(t[1])}" r="16" fill="none" stroke="#7b3f8f" stroke-width="2" stroke-dasharray="3 3"/>`}
+  for(const[k,[x,y,c]]of Object.entries(P))s+=`<g data-w="${k}" style="cursor:pointer"><circle cx="${X(x)}" cy="${Y(y)}" r="${k===sel?10:7}" fill="${C[c]}" stroke="#fff" stroke-width="2"/><text x="${X(x)+12}" y="${Y(y)+5}" font-size="15" font-weight="${k===sel||nn.some(n=>n[0]===k)?700:400}" fill="#22160f">${k}</text></g>`;
+  $('.esvg',el).innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22160f"/></marker></defs>`+s;
+  $('.einfo',el).innerHTML=`<b>${sel}</b><br><span class="small">vettore ≈ [${p[0].toFixed(2)}, ${p[1].toFixed(2)}, …]</span><br><br>Le più vicine:<br>${nn.map(([k,q])=>`· ${k} <span class="small muted">(distanza ${d(p,q).toFixed(2)})</span>`).join('<br>')}`};
+ el.addEventListener('click',e=>{const w=e.target.closest('[data-w]')?.dataset.w;if(w){sel=w;draw()}if(e.target.dataset.a==='ana'){ana=!ana;$('.eana',el).innerHTML=ana?'uva + (farina − frumento) cade vicino a <b>vino</b>: la «trasformazione» è la stessa.':'';draw()}});draw()};
+
+/* ---------- attenzione ---------- */
+W.attention=el=>{const T=['Il','burro','va','in','frigo','perché','si','scioglie','al','caldo'];
+ const A={si:{burro:.62,scioglie:.14,va:.08,frigo:.06},scioglie:{burro:.45,caldo:.3,si:.1},frigo:{burro:.38,va:.22,in:.2},caldo:{scioglie:.48,frigo:.18,al:.14},va:{burro:.5,frigo:.25}};let cur='si';
+ el.innerHTML=`<svg class="asvg" viewBox="0 0 1100 260" style="width:100%"></svg><div class="ainfo" style="font-size:19px;margin-top:6px"></div><p class="small muted" style="margin-top:auto">Pesi illustrativi. Con l'attenzione «multi-testa» ci sono molti insiemi di pesi in parallelo, ognuno specializzato in relazioni diverse.</p>`;
+ const svg=$('.asvg',el);
+ const draw=()=>{const xs=[];let x=40,s='';T.forEach(t=>{const w=t.length*13+30;xs.push(x+w/2);x+=w+10});
+  const w=A[cur]||{};T.forEach((t,i)=>{const v=w[t]||0;if(v)s+=`<path d="M${xs[T.indexOf(cur)]} 170 Q${(xs[T.indexOf(cur)]+xs[i])/2} ${170-60-Math.abs(xs[i]-xs[T.indexOf(cur)])*.25} ${xs[i]} 170" fill="none" stroke="#d4334a" stroke-width="${v*22}" stroke-linecap="round" opacity=".75"/><text x="${xs[i]}" y="${152-Math.abs(xs[i]-xs[T.indexOf(cur)])*.12-40}" text-anchor="middle" font-family="JetBrains Mono" font-size="13" fill="#d4334a">${v.toFixed(2)}</text>`});
+  T.forEach((t,i)=>{const on=t in A,isC=t===cur,ww=t.length*13+30;s+=`<g data-t="${t}" style="cursor:${on?'pointer':'default'}"><rect x="${xs[i]-ww/2}" y="176" width="${ww}" height="44" rx="10" fill="${isC?'#d4334a':on?'#fdf3d8':'#f5f0ec'}" stroke="${on?'#c98a10':'none'}" stroke-width="1.5" stroke-dasharray="${on&&!isC?'4 3':''}"/><text x="${xs[i]}" y="205" text-anchor="middle" font-size="18" font-weight="700" fill="${isC?'#fff':'#22160f'}">${t}</text></g>`});
+  svg.innerHTML=s;const top=Object.entries(w).sort((a,b)=>b[1]-a[1])[0];$('.ainfo',el).innerHTML=`Per interpretare «<b>${cur}</b>» il modello guarda soprattutto «<b>${top[0]}</b>».`};
+ svg.addEventListener('mouseover',e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t&&A[t]&&t!==cur){cur=t;draw()}});svg.addEventListener('click',e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t&&A[t]){cur=t;draw()}});draw()};
+
+/* ---------- scala di personalizzazione ---------- */
+W.ladder=el=>{const L=[['Prompt engineering','Scrivere istruzioni migliori, con esempi e contesto.','Minuti','Mettere lo schema del database nel prompt.','var(--pist)'],['RAG','Recuperare documenti o dati pertinenti e aggiungerli al prompt.','Giorni','Cercare nel manuale HACCP o nelle schede tecniche prima di rispondere.','var(--sky)'],['Fine-tuning','Continuare l\'addestramento su esempi del proprio compito.','Settimane','Migliaia di coppie domanda → SQL scritte dal nostro team.','var(--straw)'],['Addestramento da zero','Costruire un modello nuovo su enormi quantità di testo.','Mesi, milioni di €','Quasi mai la scelta giusta per un\'azienda.','var(--cocoa)']];let cur=0;
+ const draw=()=>{const l=L[cur];el.innerHTML=`<div style="flex:1.1;display:flex;align-items:flex-end;gap:12px;padding-bottom:8px">${L.map((x,i)=>`<button data-i="${i}" style="flex:1;height:${28+i*22}%;border:0;border-radius:12px 12px 4px 4px;background:${x[4]};color:#fff;text-align:left;padding:14px;opacity:${i===cur?1:.45};transition:all .3s;display:flex;flex-direction:column;justify-content:flex-end"><b style="font:800 19px/1.1 var(--hf)">${x[0]}</b><span class="small">${x[2]}</span></button>`).join('')}</div>
+  <div style="flex:.9;padding-left:28px"><h3 style="font-size:28px">${l[0]}</h3><p style="font-size:20px">${l[1]}</p><div class="card b" style="font-size:18px"><b>Nella pasticceria:</b> ${l[3]}</div><p class="small muted" style="margin-top:12px">Costo e sforzo crescono da sinistra a destra. Si sale di un gradino solo se quello sotto non basta. Strumenti e agenti si combinano con tutti.</p></div>`};
+ el.addEventListener('click',e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i!==undefined){cur=+i;draw()}});draw()};
+
+/* ---------- prompt ---------- */
+W.prompt=el=>{const P={v:{p:[['Compito','Scrivimi una query per i dolci al cioccolato.','#fbe8eb']],a:"SELECT * FROM cakes\nWHERE flavor = 'chocolate';",n:'La tabella <code>cakes</code> e la colonna <code>flavor</code> non esistono: il modello ha tirato a indovinare.'},
+ b:{p:[['Ruolo','Sei un esperto di SQL per PostgreSQL.','#efe4f7'],['Contesto','Schema: customer(customerid, surname, name, …), produceddessert(cakecode, price, customerid, recipename), lotusage(cakecode, ingrlotcode), ingredientlot(ingrlotcode, ingrname, …)','#e5f0f8'],['Compito','Elenca i clienti che hanno ricevuto un dolce fatto con un lotto di Chocolate.','#fbe8eb'],['Vincoli','Usa solo tabelle e colonne dello schema. Niente duplicati.','#fdf3d8'],['Formato','Restituisci solo la query, poi una riga di spiegazione.','#ebf3e2']],a:"SELECT DISTINCT c.customerid, c.surname, c.name\nFROM customer c\nJOIN produceddessert pd ON pd.customerid = c.customerid\nJOIN lotusage lu ON lu.cakecode = pd.cakecode\nJOIN ingredientlot il ON il.ingrlotcode = lu.ingrlotcode\nWHERE il.ingrname = 'Chocolate';",n:'Usa i lotti realmente impiegati (lotusage), non la ricetta teorica: è la scelta giusta per la rintracciabilità.'}};let cur='v';
+ const draw=()=>{const x=P[cur];el.innerHTML=`<div class="tabs"><button class="btn ${cur==='v'?'sel':''}" data-p="v">Prompt vago</button><button class="btn ${cur==='b'?'sel':''}" data-p="b">Prompt efficace</button></div>
+  <div class="row"><div class="col">${x.p.map(([k,t,c])=>`<div style="background:${c};border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:17px;animation:in .35s"><span class="mono small" style="font-weight:700">${k}</span><br>${esc(t)}</div>`).join('')}</div>
+  <div class="col"><div class="small muted" style="margin-bottom:6px">Risposta del modello (esempio)</div><pre class="code" style="font-size:14.5px">${hl(x.a)}</pre><div class="card ${cur==='v'?'s':'p'}" style="margin-top:12px;font-size:18px">${x.n}</div></div></div>`};
+ el.addEventListener('click',e=>{const p=e.target.dataset.p;if(p){cur=p;draw()}});draw()};
+
+/* ---------- RAG ---------- */
+W.rag=el=>{const CH=[['A','Burro: conservare in frigorifero a non più di 6 °C, lontano da alimenti dall\'odore forte.',.89],['B','Panna montata: conservare in frigorifero e usare entro 24 ore.',.61],['C','Fragole: conservare a 4 °C; lavare solo prima dell\'uso.',.55],['D','Farine: luogo asciutto, sotto i 25 °C, confezioni chiuse.',.42],['E','Pulizia: sanificare i piani di lavoro a fine turno.',.18]];
+ const S=['1 · La domanda','2 · Embedding della domanda','3 · Ricerca dei pezzi più simili','4 · Prompt arricchito','5 · Risposta con fonte'];let k=0;
+ el.innerHTML=`<div class="bar" style="margin-bottom:10px">${S.map((s,i)=>`<span class="pill c" data-s="${i}" style="transition:all .3s">${s}</span>`).join('')}<button class="btn go" data-a="n" style="margin-left:auto">Passo successivo</button><button class="btn" data-a="r">Ricomincia</button></div>
+ <div class="row"><div class="col" style="flex:.85"><div class="card s" style="font-size:20px"><b>Domanda:</b> «A che temperatura devo conservare il burro?»</div><div class="emb mono" style="margin-top:12px;font-size:15px"></div><div class="rp" style="margin-top:12px"></div></div>
+ <div class="col" style="flex:1.15"><div class="small muted" style="margin-bottom:4px">Manuale HACCP della pasticceria, diviso in pezzi (esempio)</div>${CH.map(([id,t,s])=>`<div class="ch card" data-c="${id}" style="padding:8px 12px;margin-bottom:6px;font-size:16px;display:flex;gap:10px;transition:all .3s"><b>${id}</b><span style="flex:1">${t}</span><span class="sim mono" style="opacity:0;transition:opacity .3s">${s.toFixed(2)}</span></div>`).join('')}</div></div>`;
+ const go=()=>{$$('[data-s]',el).forEach((p,i)=>{p.style.opacity=i<=k?1:.3;p.style.background=i===k?'var(--straw)':''});
+  $('.emb',el).innerHTML=k>=1?'[0.12, −0.40, 0.88, 0.05, … 1.536 numeri]':'';
+  $$('.sim',el).forEach(s=>s.style.opacity=k>=2?1:0);$$('.ch',el).forEach((c,i)=>{c.style.background=k>=2&&i<2?'var(--pist-t)':'';c.style.opacity=k>=2&&i>=2?.45:1});
+  $('.rp',el).innerHTML=k===3?`<pre class="code" style="font-size:13.5px;white-space:pre-wrap">Rispondi usando solo queste fonti e citale.\n[A] Burro: conservare in frigorifero a non più di 6 °C…\n[B] Panna montata: conservare in frigorifero…\nDomanda: A che temperatura devo conservare il burro?</pre>`:k===4?`<div class="card p" style="font-size:19px">«Il burro va conservato in frigorifero a <b>non più di 6 °C</b>, lontano da alimenti dall'odore forte [A].»<br><span class="small muted">Coerente con il nostro database: Butter · storagetemperature = 6.</span></div>`:''};
+ el.addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='n'&&k<S.length-1)k++;if(a==='r')k=0;if(a)go()});go()};
+
+/* ---------- fine-tuning ---------- */
+W.finetune=el=>{el.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;align-items:stretch">
+ <div class="card" style="text-align:center"><b>Modello di base</b><div class="small muted">sa l'italiano e un po' di SQL</div></div>
+ <div style="text-align:center;font-size:26px;color:var(--muted)">+</div>
+ <div class="card b" style="font:14px/1.6 var(--mf)">«spesa per cliente» → SELECT … SUM(price) …<br>«lotti in scadenza» → SELECT … WHERE expirydate …<br>«clienti del lotto X» → SELECT DISTINCT … lotusage …<br><span class="muted">… altre migliaia di esempi</span></div>
+ <div style="text-align:center;font-size:26px;color:var(--muted)">↓</div>
+ <div class="card p" style="text-align:center"><b>Modello specializzato</b><div class="small muted">parla la lingua del nostro database</div></div></div>`};
+
+/* ---------- agente ---------- */
+W.agent=el=>{const S=[['u','Utente','Quale ricetta ci fa incassare di più?'],['m','Modello','Per rispondere devo conoscere le tabelle. Uso uno strumento.'],['t','Strumento · elenca_tabelle()','customer, recipe, ingredient, ingredientlot, produceddessert, lotusage, dose'],['m','Modello','I prezzi stanno in produceddessert. Scrivo ed eseguo una query.'],['t','Strumento · esegui_sql()','__SQL__'],['m','Modello','Ho il risultato: posso rispondere.'],['a','Risposta','La Chocolate Cake: 65 € incassati con 2 dolci.']];let k=0;
+ const col={u:'var(--straw-t)',m:'var(--butter-t)',t:'var(--sky-t)',a:'var(--pist-t)'};
+ el.innerHTML=`<div class="row"><div class="col" style="flex:1.3"><div class="alog" style="overflow:auto;flex:1"></div><div class="bar" style="margin-top:8px"><button class="btn go" data-a="n">Passo successivo</button><button class="btn" data-a="r">Ricomincia</button></div></div>
+ <div class="col" style="flex:.7"><svg class="aloop" viewBox="0 0 300 300" style="width:100%"></svg></div></div>`;
+ const loop=()=>{const t=S[k][0];const node=(x,y,l,on)=>`<circle cx="${x}" cy="${y}" r="52" fill="${on?'#d4334a':'#f5f0ec'}" stroke="#22160f" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="17" fill="${on?'#fff':'#22160f'}">${l}</text>`;
+  $('.aloop',el).innerHTML=`<path d="M150 98 C230 98 240 150 230 190" stroke="#6f6058" stroke-width="2.5" fill="none" marker-end="url(#ah2)"/><path d="M180 230 C110 250 70 200 80 150" stroke="#6f6058" stroke-width="2.5" fill="none" marker-end="url(#ah2)"/><defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6f6058"/></marker></defs>`+node(100,90,'Modello',t==='m'||t==='a')+node(200,220,'Strumenti',t==='t')+`<text x="150" y="292" text-anchor="middle" font-size="13" fill="#6f6058">il ciclo si ripete finché serve</text>`};
+ const draw=()=>{$('.alog',el).innerHTML=S.slice(0,k+1).map(([t,w,x],i)=>{let body=esc(x);if(x==='__SQL__'){const q=EXD.t4.sql;let r=SQLJS?runSQL(q).sets[0]:EXP.t4;body=`<pre class="code" style="font-size:13px;margin:6px 0">${hl(q)}</pre>${tableHTML(r)}`}
+  return`<div style="background:${col[t]};border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:17px;${i===k?'animation:in .35s':''}"><span class="mono small" style="font-weight:700">${w}</span><br>${body}</div>`}).join('');const lg=$('.alog',el);lg.scrollTop=lg.scrollHeight;loop()};
+ el.addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='n'&&k<S.length-1)k++;if(a==='r')k=0;if(a)draw()});draw()};
+
+/* ---------- divario data-driven ---------- */
+W.gap=el=>{const Y=[[2017,37.1],[2018,32.4],[2019,31.0],[2020,37.8],[2021,24.0],[2022,26.5]];
+ el.innerHTML=`<div class="col" style="flex:.9;justify-content:center;gap:18px"><div><div class="big" style="font-size:96px;color:var(--cocoa)" data-c="98.6">0</div><p style="font-size:20px;margin:6px 0 0">dei dirigenti dice che la propria azienda <b>vuole</b> una cultura basata sui dati</p></div>
+ <div><div class="big" style="font-size:96px;color:var(--straw)" data-c="32.4">0</div><p style="font-size:20px;margin:6px 0 0">dice di <b>esserci riuscita</b></p></div><p class="small muted">NewVantage Partners, Big Data Executive Survey 2018 (grandi aziende USA)</p></div>
+ <div class="col" style="flex:1.1;justify-content:center"><div class="small muted" style="margin-bottom:8px">Aziende che si definiscono «data-driven», % per anno</div>
+ <div style="display:flex;align-items:flex-end;gap:14px;height:300px;border-bottom:2px solid var(--line)">${Y.map(([y,v])=>`<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"><div class="mono" style="text-align:center;font-size:15px;margin-bottom:4px">${String(v).replace('.',',')}</div><div class="gb2" data-h="${v/40*100}" style="height:0;background:${y===2018?'var(--straw)':'#d9c9bf'};border-radius:6px 6px 0 0;transition:height 1s cubic-bezier(.2,.7,.2,1)"></div></div>`).join('')}</div>
+ <div style="display:flex;gap:14px;margin-top:6px">${Y.map(([y])=>`<div class="mono small" style="flex:1;text-align:center">${y}</div>`).join('')}</div>
+ <p class="small muted" style="margin-top:10px">Fonte: indagini annuali NewVantage Partners. Il problema principale indicato: cultura, persone e processi, non la tecnologia.</p></div>`;
+ el.closest('.slide')._onshow=()=>{$$('.gb2',el).forEach(b=>b.style.height=0);$$('[data-c]',el).forEach(c=>{const t=+c.dataset.c,t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/1100);c.textContent=(t*(1-(1-p)**3)).toFixed(1).replace('.',',')+'%';if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.gb2',el).forEach(b=>b.style.height=b.dataset.h+'%')))}};
+
+/* ---------- albero ---------- */
+W.tree=el=>{const B=[['Ottimizzazione dei processi','Trovare i colli di bottiglia: quali ricette tengono occupato il forno più a lungo?',150,95],['Previsione della domanda','Stimare quante torte serviranno a San Valentino dai dati degli anni passati, e quanti ingredienti ordinare.',450,95],['Riduzione degli sprechi','Usare prima i lotti in scadenza; prevedere l\'invenduto e ridurre la produzione.',95,215],['Gestione delle risorse','Pianificare turni e scorte di magazzino; in campo, irrigare e concimare solo dove serve.',505,215],['Strategie di vendita','Capire quali clienti riordinano e proporre il dolce giusto al momento giusto.',175,330],['Qualità del prodotto','Collegare reclami, lotti e temperature per trovare le cause dei difetti.',425,330]];let cur=-1;
+ const draw=()=>{let s=`<path d="M300 470 C296 400 304 330 300 250" stroke="#5a3a28" stroke-width="34" fill="none" stroke-linecap="round"/><path d="M300 470 q-60 10 -90 6 M300 470 q60 10 90 6 M300 470 q-20 18 -50 26 M300 470 q20 18 50 26" stroke="#5a3a28" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  B.forEach(([t,,x,y],i)=>s+=`<path d="M300 ${260+(i>3?0:-30)} Q${(300+x)/2} ${y+60} ${x} ${y}" stroke="#5a3a28" stroke-width="10" fill="none" stroke-linecap="round"/>`);
+  s+=`<ellipse cx="300" cy="200" rx="250" ry="170" fill="#ebf3e2"/>`;
+  B.forEach(([t,,x,y],i)=>{const on=i===cur;s+=`<g data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${on?58:52}" fill="${on?'#d4334a':'#5a8a33'}" style="transition:all .3s"/><foreignObject x="${x-50}" y="${y-30}" width="100" height="60"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#fff;font:700 12.5px/1.15 Archivo,sans-serif;text-align:center;height:60px;display:flex;align-items:center;justify-content:center">${t}</div></foreignObject></g>`});
+  el.innerHTML=`<div class="col" style="flex:1"><svg viewBox="0 0 600 500" style="width:100%;height:100%">${s}</svg></div><div class="col" style="flex:.8;justify-content:center">${cur<0?'<p class="muted" style="font-size:20px">Ogni ramo è un\'applicazione. Le radici sono i dati: senza un buon database (capitoli 1-3) l\'albero non cresce.</p>':`<h3 style="font-size:30px">${B[cur][0]}</h3><p style="font-size:21px">${B[cur][1]}</p>`}</div>`};
+ el.addEventListener('click',e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i!==undefined){cur=+i;draw()}});draw()};
+
+/* ---------- lente ---------- */
+W.lens=el=>{const I=[['Database','tabelle, vendite, lotti'],['Metadati','cosa significa ogni colonna'],['Contesto aziendale','regole, obiettivi, glossario'],['Documenti','manuali, schede tecniche, email']];
+ let s='';I.forEach(([t,d],i)=>{const y=60+i*95;s+=`<path d="M230 ${y} C360 ${y} 380 210 470 210" stroke="${['#d4334a','#c98a10','#5a8a33','#2f6f9f'][i]}" stroke-width="3" fill="none" stroke-dasharray="8 8"><animate attributeName="stroke-dashoffset" from="64" to="0" dur="1.2s" repeatCount="indefinite"/></path>
+ <rect x="10" y="${y-32}" width="220" height="64" rx="12" fill="#f5f0ec"/><text x="26" y="${y-4}" font-family="Archivo" font-weight="800" font-size="18">${t}</text><text x="26" y="${y+18}" font-size="14" fill="#6f6058">${d}</text>`});
+ s+=`<ellipse cx="510" cy="210" rx="44" ry="150" fill="#fdf3d8" stroke="#22160f" stroke-width="2.5"/><text x="510" y="216" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="26">IA</text>
+ <path d="M556 210 H680" stroke="#22160f" stroke-width="3" stroke-dasharray="8 8"><animate attributeName="stroke-dashoffset" from="64" to="0" dur="1.2s" repeatCount="indefinite"/></path>
+ <rect x="690" y="150" width="210" height="120" rx="14" fill="#d4334a"/><text x="795" y="200" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="800" font-size="20">Analisi e</text><text x="795" y="226" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="800" font-size="20">approfondimenti</text>`;
+ el.innerHTML=`<div class="col" style="flex:1.5"><svg viewBox="0 0 910 420" style="width:100%;height:100%">${s}</svg></div><div class="col" style="flex:.6;justify-content:center;gap:12px"><div class="card p"><b>Utenti non tecnici</b><p class="small" style="margin:4px 0 0">Domande in italiano, grafici rapidi, senza aspettare il reparto IT.</p></div><div class="card k"><b>Team IT</b><p class="small" style="margin:4px 0 0">Meno richieste ripetitive, più tempo per i compiti complessi.</p></div></div>`};
+
+/* ---------- text-to-SQL ---------- */
+W.t2s=el=>{const Q=[['Quanto ha speso in totale ogni cliente?','t1','bar'],['Quali lotti scadono prima di marzo 2025?','t2'],['Quanti dolci abbiamo venduto a novembre?','bad'],['Quale ricetta ci fa incassare di più?','t4']];
+ const BAD="SELECT COUNT(*) AS dolci_novembre\nFROM produceddessert\nWHERE strftime('%m', orderdate) = '11';";let cur=-1,typing=null;
+ el.innerHTML=`<div class="col" style="flex:.62"><div class="small muted" style="margin-bottom:6px">Scegli una domanda</div>${Q.map((q,i)=>`<button class="choice" data-q="${i}" style="font-size:17px;padding:10px 14px">${q[0]}</button>`).join('')}<p class="small muted" style="margin-top:auto">Simulazione con risposte preparate: il flusso è quello reale, la query viene eseguita davvero sul database della pagina.</p></div>
+ <div class="col" style="flex:1.38;gap:10px;min-height:0"><div class="tp card k small mono" style="padding:10px 14px;font-size:13px">Prompt = istruzioni + schema delle 7 tabelle + domanda</div><pre class="code tq" style="font-size:15px;min-height:120px"><span class="cm">-- ← scegli una domanda: qui comparirà la query generata</span></pre><div class="tres" style="flex:1;overflow:auto;min-height:0"></div></div>`;
+ const run=i=>{const[q,k,ch]=Q[i];const sql=k==='bad'?BAD:EXD[k].sql;const pre=$('.tq',el),res=$('.tres',el);clearInterval(typing);res.innerHTML='';let n=0;
+  $('.tp',el).innerHTML=`Prompt = istruzioni + schema delle 7 tabelle + domanda: «${esc(q)}»`;
+  typing=setInterval(()=>{n+=4;pre.innerHTML=hl(sql.slice(0,n))+'<span style="background:#f1bf47">&nbsp;</span>';if(n>=sql.length){clearInterval(typing);pre.innerHTML=hl(sql);
+   let r=SQLJS?runSQL(sql):k==='bad'?{sets:[],errors:['colonna inesistente: orderdate']}:{sets:[EXP[k]],errors:[]};
+   if(k==='bad'){res.innerHTML=`<div class="msg err" style="font-size:18px">Errore: ${esc(r.errors[0]||'')}</div><div class="card s" style="margin-top:8px;font-size:18px"><b>Allucinazione!</b> Il modello ha inventato <code>orderdate</code>: una data dell'ordine sarebbe logica, ma nel nostro schema non c'è (ricordate la prima carta della revisione critica?). Il database lo scopre subito; un modello senza accesso ai dati no.</div>`;return}
+   const s=r.sets[0];res.innerHTML=tableHTML(s);
+   if(ch){const mx=Math.max(...s.rows.map(x=>x[1]));res.innerHTML=`<div class="row" style="gap:18px"><div class="col">${tableHTML(s)}</div><div class="col">${s.rows.map(x=>`<div style="display:grid;grid-template-columns:110px 1fr 44px;gap:8px;align-items:center;margin:5px 0;font-size:15px"><span>${esc(x[0])}</span><div style="height:22px;background:var(--straw);border-radius:5px;width:${x[1]/mx*100}%;animation:in .5s"></div><span class="mono" style="text-align:right">${fmt(x[1])}</span></div>`).join('')}</div></div>`}}},30)};
+ el.addEventListener('click',e=>{const i=e.target.closest('[data-q]')?.dataset.q;if(i!==undefined){cur=+i;$$('[data-q]',el).forEach(b=>b.style.borderColor=b.dataset.q==i?'var(--cocoa)':'');run(cur)}})};
+
+/* ---------- Luxia ---------- */
+W.luxia=el=>{const N=[['Domanda','in linguaggio naturale','#f5f0ec','#22160f'],['Comprensione','un modello interpreta la richiesta','#fdf3d8','#22160f'],['Memoria e contesto','interazioni passate, schema delle tabelle, glossario','#e5f0f8','#22160f'],['Generazione','query SQL, grafici e spiegazioni','#d4334a','#fff'],['Risposta','numeri, grafico, approfondimento','#5a8a33','#fff']];
+ el.innerHTML=`<div style="display:flex;align-items:stretch;gap:0;margin-top:30px">${N.map(([t,d,bg,c],i)=>`${i?`<div style="flex:none;display:flex;align-items:center"><svg width="46" height="24"><path d="M2 12h36m-8-7 8 7-8 7" stroke="#6f6058" stroke-width="3" fill="none"/></svg></div>`:''}<div class="f" style="flex:1;background:${bg};color:${c};border-radius:14px;padding:22px 14px;text-align:center"><div style="font:800 20px var(--hf)">${t}</div><div style="font-size:15px;margin-top:6px;opacity:.85">${d}</div></div>`).join('')}</div>
+ <div class="grid2 f" style="margin-top:28px"><div class="card b" style="font-size:18px">Nel nostro caso: «quali clienti hanno ricevuto il lotto di fragole conservato male?» diventa la query della sfida 8, eseguita e spiegata, in pochi secondi.</div><div class="card" style="font-size:18px">Ricordando le domande già fatte, il sistema costruisce nel tempo una base di conoscenza dell'organizzazione e risponde in modo sempre più personalizzato.</div></div>`};
+
+/* ---------- quiz ---------- */
+W.quiz=el=>{const Q=[['Quale clausola filtra i gruppi dopo l\'aggregazione?',['WHERE','HAVING','ORDER BY','LIMIT'],1,'WHERE lavora sulle righe prima del GROUP BY; HAVING sui gruppi, dopo.'],
+ ['Un LEFT JOIN restituisce…',['solo le righe comuni','tutte le righe della tabella di sinistra, con NULL dove manca la corrispondenza','tutte le righe di entrambe le tabelle','le righe della destra senza corrispondenza'],1,'Le righe comuni più quelle di sinistra senza corrispondenza.'],
+ ['Per trovare i clienti che hanno ricevuto un lotto richiamato, quale tabella è indispensabile?',['dose','recipe','lotusage','ingredient'],2,'dose dice cosa prevede la ricetta; lotusage dice quale lotto è stato davvero usato.'],
+ ['Cos\'è un embedding?',['Un pezzo di parola','Un vettore di numeri che rappresenta il significato di un token','Una tabella del database','Il numero di parametri del modello'],1,'Parole simili hanno vettori vicini.'],
+ ['In un sistema RAG, il modello…',['viene riaddestrato ogni volta','riceve nel prompt i documenti più pertinenti recuperati per la domanda','legge tutto il database','non usa mai fonti esterne'],1,'Recupero + generazione: le fonti giuste entrano nel prompt.'],
+ ['L\'IA genera una query con la colonna orderdate. Cosa fate?',['La eseguo e mi fido','Controllo lo schema: quella colonna non esiste','Aumento la temperatura','Cancello la tabella'],1,'Prima di fidarsi: tabelle e colonne esistono davvero?']];
+ let i=0,score=0,answered=false;
+ const draw=()=>{if(i>=Q.length){el.innerHTML=`<div style="text-align:center;margin-top:40px"><div class="big" style="font-size:110px;color:var(--straw)">${score}/${Q.length}</div><p style="font-size:24px">${score===Q.length?'Perfetto!':score>=4?'Ottimo lavoro!':'Rivediamo insieme le risposte sbagliate.'}</p><button class="btn dk" data-a="again">Ricomincia</button></div>`;return}
+  const[q,o]=Q[i];el.innerHTML=`<div class="small muted">Domanda ${i+1} di ${Q.length} · punteggio ${score}</div><div style="font:800 28px/1.2 var(--hf);margin:10px 0 14px">${q}</div>${o.map((x,j)=>`<button class="choice" data-o="${j}">${String.fromCharCode(65+j)}. ${x}</button>`).join('')}<div class="qexp" style="font-size:19px;margin-top:10px;min-height:30px"></div><button class="btn go" data-a="next" style="display:none;align-self:flex-start">Avanti →</button>`;answered=false};
+ el.addEventListener('click',e=>{const o=e.target.closest('[data-o]')?.dataset.o;const a=e.target.dataset.a;
+  if(o!==undefined&&!answered){answered=true;const[,,c,x]=Q[i];if(+o===c)score++;$$('[data-o]',el).forEach(b=>{if(+b.dataset.o===c)b.classList.add('right');else if(b.dataset.o===o)b.classList.add('wrong')});$('.qexp',el).innerHTML=(+o===c?'<b style="color:var(--pist)">Giusto.</b> ':'<b style="color:var(--straw)">Non proprio.</b> ')+x;$('[data-a=next]',el).style.display='block'}
+  if(a==='next'){i++;draw()}if(a==='again'){i=0;score=0;draw()}});draw()};
+
+/* ---------- prompt da copiare ---------- */
+function setupPromptCopy(){const p=$('#ai-prompt');if(!p)return;
+ p.textContent=`Sei un esperto di SQL (PostgreSQL). Questo è lo schema del database di una pasticceria:
+
+${DDL.replace(/ VARCHAR\(255\)/g,' VARCHAR').replace(/;\n/g,';\n')}
+
+Regole:
+- usa solo tabelle e colonne presenti nello schema;
+- se la domanda non si può risolvere con questi dati, dillo;
+- restituisci la query e una riga di spiegazione.
+
+Domanda: <scrivi qui la tua domanda>`;
+ document.addEventListener('click',async e=>{const id=e.target.dataset?.copy;if(!id)return;const msg=$('[data-copied]',e.target.parentElement);
+  try{await navigator.clipboard.writeText($('#'+id).textContent);msg.textContent='Copiato!'}catch{const r=document.createRange();r.selectNodeContents($('#'+id));const s=getSelection();s.removeAllRanges();s.addRange(r);msg.textContent='Selezionato: premi Ctrl+C'}})}
+
+/* ---------- avvio ---------- */
+const stage=$('.stage'),slides=$$('.slide');let cur=0,frags=[],fi=0;
+slides.forEach((s,i)=>{if(!s.classList.contains('divider')||1){const l=document.createElement('div');l.className='lot';l.innerHTML=`<i>LOTTO ${String(i+1).padStart(2,'0')}</i><span>${esc(s.dataset.chap||'')}</span>`;s.appendChild(l)}
+ const n=document.createElement('div');n.className='pg-num';n.textContent=`${i+1} / ${slides.length}`;s.appendChild(n)});
+$$('pre.code:not([data-nohl])').forEach(p=>p.innerHTML=hl(p.textContent));
+$$('[data-w]').forEach(el=>{const f=W[el.dataset.w];if(f)try{f(el)}catch(e){console.error(el.dataset.w,e)}});
+$$('.exercise').forEach(el=>{if(!el.childElementCount)try{makeExercise(el)}catch(e){console.error(e)}});
+$$('.pg[data-start]').forEach(el=>{try{makePG(el)}catch(e){console.error(e)}});
+$$('.flip').forEach(f=>f.addEventListener('click',()=>f.classList.toggle('on')));
+setupPromptCopy();
+
+/* ---------- scala ---------- */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1280*s)/2+'px';stage.style.top=(innerHeight-720*s)/2+'px'}
+addEventListener('resize',fit);fit();
+
+/* ---------- navigazione ---------- */
+function show(i,dir=1,allFrags=false){i=Math.max(0,Math.min(slides.length-1,i));const prev=slides[cur];prev.classList.remove('active');
+ cur=i;const s=slides[cur];s.classList.toggle('back',dir<0);s.classList.add('active');frags=$$('.f',s);fi=allFrags?frags.length:0;frags.forEach((f,k)=>f.classList.toggle('on',k<fi));
+ s._onshow&&s._onshow();s._onfrag&&s._onfrag();$$('[data-w]',s).forEach(w=>w._relayout&&w._relayout());
+ $('.progress').style.width=(cur/(slides.length-1)*100)+'%';try{history.replaceState(null,'','#s'+(cur+1))}catch{}
+ const note=$('aside.notes',s);$('.notes-panel').innerHTML=`<h4>Note · slide ${cur+1} · ${esc(s.dataset.title||'')}</h4>${note?note.innerHTML:'<span style="opacity:.6">Nessuna nota per questa slide.</span>'}`;
+ $$('.ov-grid button').forEach((b,k)=>b.classList.toggle('cur',k===cur))}
+function next(){if(slides[cur]._next&&slides[cur]._next())return;if(fi<frags.length){frags[fi++].classList.add('on');slides[cur]._onfrag&&slides[cur]._onfrag()}else if(cur<slides.length-1)show(cur+1,1)}
+function prev(){if(fi>0){frags[--fi].classList.remove('on');slides[cur]._onfrag&&slides[cur]._onfrag()}else if(cur>0)show(cur-1,-1,true)}
+function goAnchor(a){const i=slides.findIndex(s=>s.dataset.anchor===a);if(i>=0)show(i,1)}
+const ov=$('.overview');
+$('.ov-grid').innerHTML=slides.map((s,i)=>`<button data-i="${i}" class="${s.dataset.ex?'ex':''}"><b>${i+1} · ${esc(s.dataset.chap||'')}</b>${esc(s.dataset.title||'')}</button>`).join('');
+$('.ov-grid').addEventListener('click',e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i!==undefined){show(+i,1);ov.classList.remove('on')}});
+const toggleOv=()=>ov.classList.toggle('on');
+let t0=null,tInt=null;const timer=$('.timer');
+function toggleTimer(){if(tInt){clearInterval(tInt);tInt=null;timer.style.display='none';return}t0=t0||Date.now();timer.style.display='block';const u=()=>{const s=Math.floor((Date.now()-t0)/1000);timer.textContent=`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')} / 3:00:00`};u();tInt=setInterval(u,1000)}
+const toggleNotes=()=>{const p=$('.notes-panel');p.style.display=p.style.display==='block'?'none':'block'};
+async function fs(){try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{}}
+document.addEventListener('keydown',e=>{const t=e.target;if(t.matches?.('input,textarea,select,[contenteditable]')){if(e.key==='Escape')t.blur();return}
+ if((e.key===' '||e.key==='Enter')&&t.matches?.('button'))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key;if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();next()}else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();prev()}
+ else if(k==='Home')show(0,-1);else if(k==='End')show(slides.length-1,1);else if(k==='o'||k==='O')toggleOv();else if(k==='Escape')ov.classList.remove('on');
+ else if(k==='n'||k==='N')toggleNotes();else if(k==='t'||k==='T')toggleTimer();else if(k==='f'||k==='F')fs()});
+$('.ui').addEventListener('click',e=>{const a=e.target.closest('[data-u]')?.dataset.u;({p:prev,n:next,o:toggleOv,no:toggleNotes,t:toggleTimer,f:fs})[a]?.()});
+let tx=null,ty=null;stage.addEventListener('touchstart',e=>{if(e.target.closest('.pg,.exercise,input,svg,button'))return tx=null;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+stage.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dy)<60)dx<0?next():prev();tx=null});
+let mvT;addEventListener('mousemove',()=>{$('.deck').classList.add('mv');clearTimeout(mvT);mvT=setTimeout(()=>$('.deck').classList.remove('mv'),2200)});
+const h=+(location.hash.match(/^#s(\d+)$/)||[])[1];show(h?h-1:0,1);
+
+
+</script>
+</body>
+</html>
