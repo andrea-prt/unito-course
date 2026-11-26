@@ -162,6 +162,32 @@ aside.notes{display:none}
 
 .pg.cmp .ed pre,.pg.cmp .ed textarea{font-size:14px}
 .pg.cmp{display:grid;grid-template-columns:1.25fr .75fr;grid-template-rows:auto auto auto 1fr;column-gap:12px;row-gap:6px}.pg.cmp .ed{grid-row:1/5;height:auto}.pg.cmp>*:not(.ed){grid-column:2}.pg.cmp .out{min-height:0}
+/* barra laterale dello schema */
+.sdrawer{position:absolute;top:0;right:0;bottom:0;width:340px;background:#fff;border-left:1.5px solid var(--line);box-shadow:-18px 0 40px #22160f1f;z-index:8;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.stage.schema-on .sdrawer{transform:none}
+.stage.schema-on .slide.has-sql{padding-right:376px;transition:padding .35s}
+.sdrawer header{display:flex;align-items:center;gap:8px;padding:12px 14px 6px;font:800 18px var(--hf)}
+.sdrawer header button{margin-left:auto;border:0;background:var(--tint);border-radius:8px;width:34px;height:34px;font-size:18px}
+.sdrawer .shint{font-size:12.5px;color:var(--muted);padding:0 14px 6px}
+.sdrawer svg{flex:none;width:100%;height:226px;display:block}
+.sdrawer .slist{flex:1;overflow:auto;padding:4px 12px 16px}
+.stbl{border-radius:10px;background:var(--tint);padding:7px 10px;margin:7px 0;transition:box-shadow .2s}
+.stbl.hot{box-shadow:0 0 0 2.5px var(--sky)}
+.stbl h4{margin:0 0 3px;font:800 14px var(--hf);display:flex;justify-content:space-between;cursor:pointer}
+.stbl h4 span{font:400 11px var(--mf);color:var(--muted)}
+.scol{display:grid;grid-template-columns:1fr auto;gap:6px;font:12.5px/1.65 var(--mf);cursor:pointer;border-radius:5px;padding:0 4px}
+.scol:hover{background:var(--butter-t)}
+.scol .ty{color:var(--muted);font-size:11px}
+.scol.pk b{text-decoration:underline}
+.scol.fk b{color:var(--sky)}
+.scol i{font-style:normal;color:var(--sky);font-size:11px}
+.stab-btn{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:7;border:0;background:var(--cocoa);color:#fff;font:700 14px var(--hf);writing-mode:vertical-rl;padding:14px 8px;border-radius:10px 0 0 10px;display:none;cursor:pointer}
+.stage.has-sql-now .stab-btn{display:block}
+.stage.schema-on .stab-btn{display:none}
+
+.stage.schema-on:not(.has-sql-now) .sdrawer{transform:translateX(105%)}
+.stage.schema-on .slide.has-sql .exercise .side{width:200px}
+.stage.schema-on .slide.has-sql .ai-side{display:none}
 
 </style>
 </head>
@@ -199,6 +225,7 @@ aside.notes{display:none}
         <p><span class="kbd">O</span> panoramica di tutte le slide</p>
         <p><span class="kbd">N</span> note del docente · <span class="kbd">T</span> cronometro</p>
         <p><span class="kbd">F</span> schermo intero</p>
+        <p><span class="kbd">S</span> schema delle tabelle, nelle slide con l'editor</p>
         <p style="margin:0"><span class="kbd">Ctrl</span>+<span class="kbd">Invio</span> esegue la query nell'editor</p>
       </div>
     </div>
@@ -828,7 +855,7 @@ ORDER BY total_orders DESC;</pre>
       <pre class="code" id="ai-prompt" data-nohl style="font-size:12.5px;max-height:200px;white-space:pre-wrap"></pre>
       <div class="bar" style="margin-top:8px"><button class="btn dk" data-copy="ai-prompt">Copia il prompt</button><span class="small muted" data-copied></span></div>
     </div>
-    <div class="col" style="flex:.9">
+    <div class="col ai-side" style="flex:.9">
       <div class="card b" style="font-size:17px;margin-bottom:10px"><b>Domande da provare</b><br>· Quali ricette usano il burro e in che dose?<br>· Quale cliente ha speso di più?<br>· Quanti grammi di farina servono per tutti i dolci ordinati?</div>
       <div class="card p" style="font-size:17px"><b>Checklist prima di fidarsi</b>
         <ul class="clean g" style="font-size:16px;margin-top:4px">
@@ -963,12 +990,12 @@ function compare(stu,exp,ordered){
 function makePG(el,opt={}){
  const start=opt.start??el.dataset.start??'';el.classList.add('pg');if(el.dataset.compact)el.classList.add('cmp');
  el.innerHTML=`<div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" aria-label="Editor SQL"></textarea></div>
- <div class="bar"><button class="btn go" data-a="run">▶ Esegui</button>${opt.ex?'<button class="btn ok" data-a="check">✓ Verifica</button>':''}<button class="btn" data-a="reset">Ripristina dati</button><button class="btn" data-a="schema">Schema</button><span class="hint-k">Ctrl+Invio</span></div>
+ <div class="bar"><button class="btn go" data-a="run">▶ Esegui</button>${opt.ex?'<button class="btn ok" data-a="check">✓ Verifica</button>':''}<button class="btn" data-a="reset">Ripristina dati</button><button class="btn" data-a="schema">Schema ⇥</button><span class="hint-k">Ctrl+Invio</span></div>
  <div class="schema-chips" hidden>${TABLE_ORDER.map(t=>`<span data-ins="${t}"><b>${t}</b></span>`+DATA[t].cols.map(c=>`<span data-ins="${c}">${c}</span>`).join('')).join('')}</div>
  <div class="verdict"></div><div class="out"><div class="msg">Il risultato apparirà qui.</div></div>`;
  const ta=$('textarea',el),pre=$('pre',el);if(el.dataset.h)$('.ed',el).style.height=el.dataset.h+'px';const _x=0,out=$('.out',el),ver=$('.verdict',el),chips=$('.schema-chips',el);
  const sync=()=>{pre.innerHTML=hl(ta.value)+'\n';pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft};
- ta.value=start;sync();ta.addEventListener('input',()=>{sync();opt.onEdit&&opt.onEdit(ta.value)});ta.addEventListener('scroll',sync);
+ ta.value=start;sync();ta._ins=t=>{ta.focus();ta.setRangeText(t,ta.selectionStart,ta.selectionEnd,'end');sync();opt.onEdit&&opt.onEdit(ta.value)};ta.addEventListener('focus',()=>window.LAST_TA=ta);ta.addEventListener('input',()=>{sync();opt.onEdit&&opt.onEdit(ta.value)});ta.addEventListener('scroll',sync);
  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
   else if(e.key==='Tab'){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');sync()}
   else if(e.key==='Escape')ta.blur();e.stopPropagation()});
@@ -979,7 +1006,7 @@ function makePG(el,opt={}){
   if(ins){ta.focus();ta.setRangeText(ins,ta.selectionStart,ta.selectionEnd,'end');sync();opt.onEdit&&opt.onEdit(ta.value)}
   if(a==='run')run();
   if(a==='reset'){resetDb();out.innerHTML=`<div class="msg">${SQLJS?'Dati ripristinati: il database è tornato com\'era all\'inizio.':'Motore SQL non disponibile.'}</div>`;ver.className='verdict'}
-  if(a==='schema')chips.hidden=!chips.hidden;
+  if(a==='schema')window.toggleSchema&&toggleSchema();
   if(a==='check'){const r=run();if(!r)return;const s=r.sets[r.sets.length-1];const ex=EXP[opt.ex];const[ok,msg]=r.errors.length&&!s?[false,'La query contiene un errore.']:compare(s,ex,EXD[opt.ex]?.ordered);
    ver.className='verdict '+(ok?'yes':'no');ver.textContent=(ok?'✓ ':'✗ ')+msg;if(ok&&opt.onSolved)opt.onSolved()}});
  return{set(v){ta.value=v;sync()},get:()=>ta.value,run,showExpected(){out.innerHTML=`<div class="msg">Risultato atteso</div>`+tableHTML(EXP[opt.ex])}}}
@@ -1543,9 +1570,32 @@ setupPromptCopy();
 function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1280*s)/2+'px';stage.style.top=(innerHeight-720*s)/2+'px'}
 addEventListener('resize',fit);fit();
 
+
+/* ---------- barra laterale dello schema ---------- */
+const TYPES={customer:{customerid:'SERIAL',surname:'VARCHAR',name:'VARCHAR',address:'TEXT',phonenumber:'VARCHAR(20)'},recipe:{recipename:'VARCHAR',region:'VARCHAR'},ingredient:{ingrname:'VARCHAR',storagetemperature:'INTEGER'},ingredientlot:{ingrlotcode:'VARCHAR',expirydate:'DATE',location:'VARCHAR',ingrname:'VARCHAR'},produceddessert:{cakecode:'VARCHAR',customtext:'TEXT',price:'NUMERIC(10,2)',customerid:'INTEGER',recipename:'VARCHAR'},lotusage:{cakecode:'VARCHAR',ingrlotcode:'VARCHAR'},dose:{recipename:'VARCHAR',ingrname:'VARCHAR',quantity:'NUMERIC(10,2)'}};
+{const POS={customer:[12,12],recipe:[228,12],produceddessert:[120,64],dose:[228,118],lotusage:[12,118],ingredientlot:[120,178],ingredient:[228,178]},BW=100,BH=28;
+ const edges=[];for(const t in FK)for(const c in FK[t])edges.push([t,FK[t][c],c]);
+ const ctr=t=>[POS[t][0]+BW/2,POS[t][1]+BH/2];
+ let g='<defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f6f9f"/></marker></defs>';
+ edges.forEach(([a,b,c])=>{const[ax,ay]=ctr(a),[bx,by]=ctr(b),dx=bx-ax,dy=by-ay,k=Math.min(BW/2/Math.abs(dx||1e-9),BH/2/Math.abs(dy||1e-9));const ex=bx-dx*k,ey=by-dy*k,ka=Math.min(BW/2/Math.abs(dx||1e-9),BH/2/Math.abs(dy||1e-9)),sx=ax+dx*ka,sy=ay+dy*ka;
+  g+=`<line class="se" data-a="${a}" data-b="${b}" x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#2f6f9f" stroke-width="1.6" marker-end="url(#sa)" opacity=".75"><title>${a}.${c} → ${b}.${c}</title></line>`});
+ for(const t in POS){const[x,y]=POS[t];g+=`<g class="sb" data-t="${t}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="7" fill="#f5f0ec" stroke="#22160f" stroke-width="1.3"/><text x="${x+BW/2}" y="${y+18}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${t.length>12?10:11}" font-weight="700">${t}</text></g>`}
+ const list=TABLE_ORDER.map(t=>`<div class="stbl" data-tt="${t}"><h4 data-ins2="${t}">${t}<span>${DATA[t].rows.length} righe</span></h4>${DATA[t].cols.map(c=>{const pk=PK[t].includes(c),fk=FK[t]?.[c];return`<div class="scol ${pk?'pk':''} ${fk?'fk':''}" data-ins2="${c}" title="Inserisci ${c}"><span><b>${c}</b>${pk?' <span class="ty">PK</span>':''}${fk?` <i>→ ${fk}</i>`:''}</span><span class="ty">${TYPES[t][c]}</span></div>`}).join('')}</div>`).join('');
+ const dr=document.createElement('aside');dr.className='sdrawer';dr.setAttribute('aria-label','Schema del database');
+ dr.innerHTML=`<header>Schema del database<button data-sx aria-label="Chiudi lo schema">×</button></header><div class="shint">Clicca una tabella o una colonna per inserirla nell'editor. Freccia = chiave esterna → tabella a cui punta. Tasto S per aprire e chiudere.</div><svg viewBox="0 0 340 214">${g}</svg><div class="slist">${list}</div>`;
+ stage.appendChild(dr);const tb=document.createElement('button');tb.className='stab-btn';tb.textContent='Schema delle tabelle';stage.appendChild(tb);
+ window.toggleSchema=on=>{stage.classList.toggle('schema-on',on??!stage.classList.contains('schema-on'));setTimeout(()=>$$('[data-w]',slides[cur]).forEach(w=>w._relayout&&w._relayout()),380)};
+ tb.addEventListener('click',()=>toggleSchema(true));
+ dr.addEventListener('click',e=>{if(e.target.closest('[data-sx]'))return toggleSchema(false);
+  const t=e.target.closest('.sb')?.dataset.t;if(t){const c=$(`.stbl[data-tt="${t}"]`,dr);c.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  const ins=e.target.closest('[data-ins2]')?.dataset.ins2;if(!ins)return;let ta=window.LAST_TA;if(!ta||!slides[cur].contains(ta))ta=$('textarea',slides[cur]);ta&&ta._ins&&ta._ins(ins)});
+ dr.addEventListener('mouseover',e=>{const t=e.target.closest('.sb,.stbl')?.dataset.t||e.target.closest('.stbl')?.dataset.tt;
+  $$('.se',dr).forEach(l=>{const on=t&&(l.dataset.a===t||l.dataset.b===t);l.setAttribute('opacity',!t||on?.75:.12);l.setAttribute('stroke-width',on?2.6:1.6)});
+  $$('.sb rect',dr).forEach(r=>r.setAttribute('fill',r.parentNode.dataset.t===t?'#fdf3d8':'#f5f0ec'));$$('.stbl',dr).forEach(c=>c.classList.toggle('hot',c.dataset.tt===t))});
+ slides.forEach(s=>{if($('.ed',s))s.classList.add('has-sql')})}
 /* ---------- navigazione ---------- */
 function show(i,dir=1,allFrags=false){i=Math.max(0,Math.min(slides.length-1,i));const prev=slides[cur];prev.classList.remove('active');
- cur=i;const s=slides[cur];s.classList.toggle('back',dir<0);s.classList.add('active');frags=$$('.f',s);fi=allFrags?frags.length:0;frags.forEach((f,k)=>f.classList.toggle('on',k<fi));
+ cur=i;const s=slides[cur];stage.classList.toggle('has-sql-now',s.classList.contains('has-sql'));s.classList.toggle('back',dir<0);s.classList.add('active');frags=$$('.f',s);fi=allFrags?frags.length:0;frags.forEach((f,k)=>f.classList.toggle('on',k<fi));
  s._onshow&&s._onshow();s._onfrag&&s._onfrag();$$('[data-w]',s).forEach(w=>w._relayout&&w._relayout());
  $('.progress').style.width=(cur/(slides.length-1)*100)+'%';try{history.replaceState(null,'','#s'+(cur+1))}catch{}
  const note=$('aside.notes',s);$('.notes-panel').innerHTML=`<h4>Note · slide ${cur+1} · ${esc(s.dataset.title||'')}</h4>${note?note.innerHTML:'<span style="opacity:.6">Nessuna nota per questa slide.</span>'}`;
@@ -1565,7 +1615,7 @@ document.addEventListener('keydown',e=>{const t=e.target;if(t.matches?.('input,t
  if((e.key===' '||e.key==='Enter')&&t.matches?.('button'))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
  const k=e.key;if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();next()}else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();prev()}
  else if(k==='Home')show(0,-1);else if(k==='End')show(slides.length-1,1);else if(k==='o'||k==='O')toggleOv();else if(k==='Escape')ov.classList.remove('on');
- else if(k==='n'||k==='N')toggleNotes();else if(k==='t'||k==='T')toggleTimer();else if(k==='f'||k==='F')fs()});
+ else if(k==='n'||k==='N')toggleNotes();else if(k==='t'||k==='T')toggleTimer();else if(k==='f'||k==='F')fs();else if((k==='s'||k==='S')&&stage.classList.contains('has-sql-now'))toggleSchema()});
 $('.ui').addEventListener('click',e=>{const a=e.target.closest('[data-u]')?.dataset.u;({p:prev,n:next,o:toggleOv,no:toggleNotes,t:toggleTimer,f:fs})[a]?.()});
 let tx=null,ty=null;stage.addEventListener('touchstart',e=>{if(e.target.closest('.pg,.exercise,input,svg,button'))return tx=null;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 stage.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dy)<60)dx<0?next():prev();tx=null});
