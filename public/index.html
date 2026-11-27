@@ -188,6 +188,7 @@ aside.notes{display:none}
 .stage.schema-on:not(.has-sql-now) .sdrawer{transform:translateX(105%)}
 .stage.schema-on .slide.has-sql .exercise .side{width:200px}
 .stage.schema-on .slide.has-sql .ai-side{display:none}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
 
 </style>
 </head>
@@ -209,8 +210,8 @@ aside.notes{display:none}
   <aside class="notes">Presentarsi. Il filo rosso: un unico caso di studio, la pasticceria, che useremo sia con SQL sia con l'IA. Premi O per la panoramica, N per queste note, T per il cronometro.</aside>
 </section>
 
-<section class="slide" data-chap="Apertura" data-title="Il programma delle 3 ore">
-  <h2>Il programma delle 3 ore</h2>
+<section class="slide" data-chap="Apertura" data-title="Il programma">
+  <h2>Il programma</h2>
   <p class="sub">Clicca un blocco per saltare al capitolo. I blocchi a strisce sono esercizi da fare insieme.</p>
   <div data-w="agenda" style="flex:1"></div>
   <aside class="notes">Tenere il ritmo: il blocco SQL è il più lungo perché è quello dove si scrive codice. La pausa va a metà, prima dell'IA.</aside>
@@ -236,6 +237,7 @@ aside.notes{display:none}
         <p style="font-size:18px;margin:0">Stato del motore SQL: <span data-w="engine-status">controllo…</span></p>
       </div>
       <div class="card b" style="margin-top:16px;font-size:17px">
+        <b>Dispensa:</b> il riassunto del corso, con esercizi e soluzioni, è in PDF: <a href="dispensa-sql-ia.pdf" download style="color:var(--straw);font-weight:700">scarica la dispensa</a>.<br>
         Nel file del corso le tabelle hanno il prefisso <code>food.</code> (schema PostgreSQL). Qui viene ignorato automaticamente: <code>food.customer</code> e <code>customer</code> sono la stessa cosa.
       </div>
     </div>
@@ -901,6 +903,7 @@ ORDER BY total_orders DESC;</pre>
         · SELECT, WHERE, GROUP BY, JOIN risolvono la maggior parte delle domande<br>
         · L'IA scrive SQL in fretta, ma la verifica resta vostra
       </div>
+      <div style="margin-top:28px"><a class="btn go" href="dispensa-sql-ia.pdf" download style="font-size:19px;padding:12px 22px">Scarica la dispensa (PDF)</a></div>
     </div>
     <div class="col" style="flex:.7;height:520px" data-w="cake2"></div>
   </div>
@@ -1078,8 +1081,8 @@ W.cake2=el=>W.cake(el,1);
 /* ---------- agenda ---------- */
 W.agenda=el=>{const B=[[0,15,'Il caso di studio','var(--cocoa)','cap1'],[15,75,'Introduzione a SQL','var(--straw)','cap2',1],[75,105,'Il caso con SQL','#41692a','cap3',1],[105,115,'Pausa','#b9aaa0'],[115,155,'Introduzione all\'IA','var(--cocoa)','cap4'],[155,180,'IA per i dati','var(--straw)','cap5',1]];
  const D=['Rileggiamo il testo, il modello E-R e lo schema. Revisione critica.','Tabelle, tipi, SELECT, filtri, GROUP BY, JOIN, CTE. Otto esercizi live.','Nove sfide sul database della pasticceria, a coppie.','','Neuroni, parole, token, embedding, transformer, RAG, agenti.','Text-to-SQL, esercizio con un assistente IA, questioni aperte, domande.'];
- el.innerHTML=`<div style="display:flex;height:120px;border-radius:14px;overflow:hidden;margin-top:10px">${B.map(([a,b,t,c,an,ex],i)=>`<button data-go="${an||''}" style="flex:${b-a};border:0;background:${c};color:#fff;text-align:left;padding:12px;position:relative;${ex?'background-image:repeating-linear-gradient(135deg,#ffffff22 0 10px,transparent 10px 20px)':''};animation:in .5s ${i*.08}s both"><div style="font:700 ${b-a<15?14:18}px/1.15 var(--hf)">${t}</div><div style="font:13px var(--mf);opacity:.85;position:absolute;bottom:10px">${b-a}′</div></button>`).join('')}</div>
- <div style="display:flex;justify-content:space-between;font:13px var(--mf);color:var(--muted);margin-top:6px">${[0,30,60,90,120,150,180].map(m=>`<span>${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}</span>`).join('')}</div>
+ el.innerHTML=`<div style="display:flex;height:120px;border-radius:14px;overflow:hidden;margin-top:10px">${B.map(([a,b,t,c,an,ex],i)=>`<button data-go="${an||''}" style="flex:${b-a};border:0;background:${c};color:#fff;text-align:left;padding:12px;position:relative;${ex?'background-image:repeating-linear-gradient(135deg,#ffffff22 0 10px,transparent 10px 20px)':''};animation:in .5s ${i*.08}s both"><div style="font:700 ${b-a<15?14:18}px/1.15 var(--hf)">${t}</div></button>`).join('')}</div>
+ 
  <div class="grid3" style="margin-top:24px">${B.filter(b=>b[4]).map((b,i)=>`<div class="card"><b>${b[2]}</b><p class="small" style="margin:4px 0 0">${D[B.indexOf(b)]}</p></div>`).join('')}</div>`;
  el.addEventListener('click',e=>{const g=e.target.closest('[data-go]')?.dataset.go;g&&goAnchor(g)})};
 

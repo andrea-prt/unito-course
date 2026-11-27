@@ -6,6 +6,7 @@
    (ambienti Production e Preview), poi fai un nuovo deploy.
 
 - `public/index.html`  la presentazione
+- `public/dispensa-sql-ia.pdf`  la dispensa per gli studenti (anche lei protetta da password)
 - `middleware.js`      chiede la password prima di mostrare qualsiasi pagina
 - `vercel.json`        header `X-Robots-Tag: noindex` su tutte le risposte
 - Logout: visita `/__logout`. Cambiando la password, tutti devono rientrare.
